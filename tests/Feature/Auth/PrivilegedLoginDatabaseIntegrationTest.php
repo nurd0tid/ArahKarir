@@ -44,7 +44,7 @@ it('accepts operational roles but rejects member and mentor identities on the pr
 })->skip(fn (): bool => ! privilegedLoginDatabaseTestsEnabled(), 'Requires the configured PostgreSQL test database.');
 it('returns deterministic JSON destinations for member mentor and admin login transitions', function () {
     foreach ([
-        ['member.free@career.test', [], route('member.dashboard')],
+        ['member.incomplete@career.test', [], route('member.dashboard')],
         ['mentor@career.test', [], route('mentor.dashboard')],
         ['admin@career.test', ['login_context' => 'backoffice'], route('admin.dashboard')],
     ] as [$email, $extra, $destination]) {
