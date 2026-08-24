@@ -2333,7 +2333,7 @@ Status: DONE
 # 2026-08-24
 
 ## TASK-094 — Consumer service redesign, stage graduation, branded mail, and privileged login
-Status: IN_PROGRESS
+Status: DONE
 
 ### Objective
 - Menutup koreksi owner pada Layanan Konsumen, alur naik tahap sampai lulus, struktur email Mailtrap, environment ArahKarir/demo domain, dan login privileged tanpa recovery/registration publik.
@@ -2341,20 +2341,64 @@ Status: IN_PROGRESS
 ### Done
 - Membaca ulang kontrak, queue/log, specs public/auth/email/commerce/member/data/responsive/testing, referensi `mentahan/layanan konsumen.png`, serta screenshot owner terbaru.
 - Mengaudit langsung homepage dan halaman Layanan Konsumen berkarirbi.id: hero image-led, CTA primer/sekunder, trust metrics, headline bantuan terpusat, kartu WhatsApp/Telegram, social links, dan footer kontras menjadi preference hierarchy; logo/copy/nomor tidak disalin sebagai aset brand baru.
+- Layanan Konsumen dibangun ulang dengan hero gambar berasio stabil, tiga kanal resmi, CTA tiket terautentikasi, checklist keamanan, jam layanan, serta Instagram/TikTok; ikon dan action terverifikasi hidup pada desktop/mobile.
+- Menambahkan ledger PostgreSQL `member_stage_progressions`, enum/model/service, composite stage-season FK, score/status/completion constraint, row lock per user, urutan Tahap 1→2→3, idempotent qualifying attempt, dan state kelulusan tanpa pernah memberi entitlement premium.
+- Finalisasi ujian server memperbarui progression setelah nilai durable; attempt out-of-order ditolak oleh invariant progression, sedangkan katalog tetap discoverable dan menampilkan `Tahap selesai`, `Fokus saat ini`, `Tahap berikutnya`, nilai terbaik, progress bar, serta banner lulus.
+- Seeder demo kini menyediakan persona current Tahap 1, completed Tahap 1/current Tahap 2, dan graduate tiga tahap secara idempotent.
+- Seluruh email transactional dan OTP memperoleh hidden preheader, header/footer brand, heading semantik, CTA hijau, fallback URL, link support/legal, anti-secret reminder, dan versi plain text. VPS memakai Mailtrap SMTP dengan sender domain demo; smoke email langsung berhasil dikirim.
+- `/admin/login` menjadi portal operasional tanpa daftar/lupa-password dan hanya menerima Superadmin/Admin/Staff/Customer Service. Member/Mentor ditolak pada context backoffice; Mentor tetap memakai recovery publik.
+- Endpoint forgot-password publik memberi respons generik tetapi tidak mengirim reset privileged, dilindungi rate limit. Reset privileged hanya dapat diminta dari dashboard oleh permission `users.update`, membutuhkan password operator + alasan, target dibatasi role privileged, dan seluruh request dicatat sebelum dispatch email.
+- Environment contoh dinormalisasi ke ArahKarir. Shared VPS dikonvergensikan ke `demo.devb2b.com` untuk APP URL, CORS, session/Sanctum, sender, Duitku callback/return, Reverb, kontak, social, dan threshold progression tanpa menulis credential ke repository/log.
+- Commit kode di-push ke GitHub dan release baru di-clone memakai deploy key read-only. PostgreSQL dan shared env dibackup sebelum migration/cutover; symlink release dipindahkan atomik dan seluruh worker direstart.
 
 ### In Progress
-- Implementasi UI, progression durable, mail theme, privileged auth, environment, test, dan redeploy.
+- None.
 
 ### Verification
 - Browser source audit: PASS untuk homepage dan full-page Layanan Konsumen desktop.
+- Full infrastructure suite: PASS, 407 test / 2.797 assertion; tes terbaru mail + privileged auth + stage progression: PASS, 21 test / 139 assertion; regression public/auth/catalog/mail: PASS, 35 / 215.
+- `vendor/bin/pint --test`: PASS; `vendor/bin/phpstan analyse --memory-limit=1G`: PASS, 0 error; `npm run build`: PASS, 1.796 module.
+- `composer validate --strict`, Composer audit, dan `npm audit --omit=dev`: PASS, tanpa advisory/vulnerability.
+- PostgreSQL test DB: `migrate:fresh`, `demo:seed` dua kali, rollback dua migration baru, dan migrate-up kembali: PASS; seeder tetap 14 persona, 30 ranking member, 62 leaderboard row, dan 4 question report.
+- Progression integration: PASS untuk unique ledger, current/completed/graduated seed, out-of-order guard, duplicate processing, next-stage activation, UI graduate state, dan negative entitlement Tahap 2.
+- Privileged auth: PASS untuk Admin positive, Member/Mentor backoffice negative, dashboard reset positive/forbidden target, public reset suppression, Mentor public recovery, dan 429 rate limit.
+- Browser lokal Layanan Konsumen 360/390/768/1024/1440: PASS tanpa global overflow; katalog progression 390/1280 dan email 390/1280: PASS; semantic heading/preheader/support/CTA email terverifikasi.
+- Browser domain 390/1280: Layanan Konsumen image-led, tiga kanal + SVG, admin login tanpa daftar/lupa-password, noindex backoffice, dan no-overflow: PASS. Root hero/CTA/OG tetap sehat.
+- VPS: backup PostgreSQL mode 600 dan backup shared env dibuat; migration 220000/220100 `Ran`; APP_NAME ArahKarir, APP_DEBUG false, callback/return Duitku domain demo, Reverb HTTPS/origin demo, dan Mailtrap SMTP credential flags valid.
+- Mailtrap send smoke: PASS (`MAILTRAP_SMOKE_SENT`) tanpa mencetak credential; HTML dan text alternative tetap lolos security contract.
+- Production smoke: `/`, `/layanan-konsumen`, `/admin/login`, `/login`, `/forgot-password`, `/blog?page=2`, `/robots.txt`, `/sitemap.xml`, `/api/v1/system/ping` seluruhnya HTTP 200; HTTP→HTTPS 301; HSTS/CSP/nosniff/SAMEORIGIN/referrer/permissions headers aktif.
+- Nginx, PHP-FPM, PostgreSQL, Redis aktif; Horizon, Reverb, Scheduler RUNNING; GitHub dan VPS HEAD identik setelah documentation fast-forward.
+
+### Responsive evidence (UI task)
+- 360x800: PASS
+- 390x844: PASS
+- 768x900: PASS
+- 1024x768: PASS
+- 1440x900: PASS
+
+### State evidence (UI task)
+- loading/skeleton: PASS — existing bounded states tetap lolos full suite.
+- success: PASS — consumer channels, stage current/completed/graduated, mail, privileged login.
+- empty: PASS — fallback kanal/katalog tetap diuji.
+- locked/forbidden: PASS — entitlement tidak berubah dan target non-privileged ditolak.
+- validation error: PASS — inline auth/reset validation tanpa border teks aneh.
+- server/network error: PASS — generic recovery dan mail failure path tidak membocorkan akun/secret.
 
 ### Blocker
 - None.
 
 ### Next Step
-1. Implementasi domain/UI/auth/mail/environment.
-2. Jalankan quality gate dan browser matrix.
-3. Push GitHub dan atomic redeploy VPS dari SHA final.
+1. Closed; aplikasi staging siap dipakai dengan akun demo dan credential yang diambil melalui helper root-only.
+
+### Completion check
+- [x] acceptance criteria seluruhnya terpenuhi
+- [x] relevant tests pass
+- [x] formatter/linter pass
+- [x] build pass
+- [x] migration/rollback checked
+- [x] permission/API/mail/security contract checked
+- [x] no core TODO left
+- [x] owner-required screenshot/source preference respected
 
 ## TASK-093 — Mentahan parity, complete demo content, GitHub source deployment
 Status: DONE
