@@ -2332,6 +2332,30 @@ Status: DONE
 
 # 2026-08-24
 
+## TASK-094 — Consumer service redesign, stage graduation, branded mail, and privileged login
+Status: IN_PROGRESS
+
+### Objective
+- Menutup koreksi owner pada Layanan Konsumen, alur naik tahap sampai lulus, struktur email Mailtrap, environment ArahKarir/demo domain, dan login privileged tanpa recovery/registration publik.
+
+### Done
+- Membaca ulang kontrak, queue/log, specs public/auth/email/commerce/member/data/responsive/testing, referensi `mentahan/layanan konsumen.png`, serta screenshot owner terbaru.
+- Mengaudit langsung homepage dan halaman Layanan Konsumen berkarirbi.id: hero image-led, CTA primer/sekunder, trust metrics, headline bantuan terpusat, kartu WhatsApp/Telegram, social links, dan footer kontras menjadi preference hierarchy; logo/copy/nomor tidak disalin sebagai aset brand baru.
+
+### In Progress
+- Implementasi UI, progression durable, mail theme, privileged auth, environment, test, dan redeploy.
+
+### Verification
+- Browser source audit: PASS untuk homepage dan full-page Layanan Konsumen desktop.
+
+### Blocker
+- None.
+
+### Next Step
+1. Implementasi domain/UI/auth/mail/environment.
+2. Jalankan quality gate dan browser matrix.
+3. Push GitHub dan atomic redeploy VPS dari SHA final.
+
 ## TASK-093 — Mentahan parity, complete demo content, GitHub source deployment
 Status: DONE
 

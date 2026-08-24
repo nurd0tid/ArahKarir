@@ -555,3 +555,35 @@ Spec: 00, 02, 03, 10, 14, 20, 21, 24, 25, 26, 27, 28, 29, 31
 - [x] full infrastructure test suite
 - [x] browser visual, keyboard, hover, mobile, pagination, dan no-overflow checks
 - [x] Git revision parity dan production smoke/security checks
+
+### TASK-094 — Consumer service redesign, stage graduation, branded mail, and privileged login
+Status: IN_PROGRESS
+Depends on: TASK-093
+Spec: 02, 03, 06, 07, 10, 14, 19, 20, 21, 23, 25, 28, 29, 30, 31
+
+### Objective
+- Menyamakan arah visual Layanan Konsumen/homepage dengan sumber mentahan dan berkarirbi.id tanpa mengorbankan fungsi tiket; menambahkan progression Tahap 1→2→3→lulus; merapikan seluruh email transactional; serta memisahkan login privileged dari recovery/registration member.
+
+### Scope
+- Public Layanan Konsumen dan audit hierarchy homepage sumber asli.
+- Durable member stage progression yang tidak membocorkan atau memberikan entitlement premium.
+- Template email HTML/text yang branded, responsive, accessible, dan aman untuk Mailtrap/SMTP.
+- `/admin/login` khusus Superadmin/Admin/Staff/Customer Service; Mentor tetap memakai login member/mentor biasa.
+- Normalisasi nama aplikasi, domain callback/webhook, Reverb/CORS, mail sender, dan kanal kontak melalui environment.
+
+### Acceptance criteria
+- [ ] halaman Layanan Konsumen image-led, rapi, responsive, menampilkan kanal resmi yang aktif, dan tiket member tetap berfungsi
+- [ ] homepage asli diaudit dan hierarchy penting yang relevan dicatat pada DAILYLOG
+- [ ] progression Tahap 1→2→3 tersimpan di PostgreSQL, ter-update dari hasil ujian server, memiliki state current/completed/graduated, dan tidak mengubah entitlement
+- [ ] katalog member menunjukkan tahap aktif, selesai, berikutnya, serta status lulus secara jelas
+- [ ] semua email transactional memiliki preheader, brand header/footer, semantic heading, CTA/fallback URL, support link, mobile layout, dan plain-text alternative
+- [ ] `/admin/login` tidak menampilkan daftar/lupa password dan menolak Member/Mentor; reset privileged hanya dapat diminta dari dashboard oleh permission server-side
+- [ ] APP_NAME/sender/domain/callback/webhook/contact/realtime environment memakai ArahKarir dan `demo.devb2b.com` pada VPS tanpa menaruh secret di repository
+- [ ] formatter, static analysis, database/API/auth/mail/UI tests, asset build, browser responsive checks, Git parity, dan VPS smoke lulus
+
+### Required tests
+- [ ] public consumer-service visual/content tests
+- [ ] PostgreSQL stage progression transaction/idempotency/authorization tests
+- [ ] mail HTML/plain-text snapshot/security tests
+- [ ] privileged login and dashboard-only reset positive/negative tests
+- [ ] responsive browser matrix and production deployment smoke

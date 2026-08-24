@@ -55,6 +55,9 @@
                                     @else
                                         <span class="text-slate-500">Read-only</span>
                                     @endcan
+                                    @can('requestPasswordReset', $listedUser)
+                                        <x-admin.privileged-password-reset-form :user="$listedUser" />
+                                    @endcan
                                 </td>
                             </tr>
                         @endforeach
@@ -69,6 +72,9 @@
                                 <x-admin.user-role-form class="mt-4" :user="$listedUser" :roles="$roles" :search="$search" />
                             @else
                                 <p class="mt-3 text-sm text-slate-500">Akses read-only.</p>
+                            @endcan
+                            @can('requestPasswordReset', $listedUser)
+                                <x-admin.privileged-password-reset-form :user="$listedUser" />
                             @endcan
                         </article>
                     @endforeach

@@ -1,18 +1,18 @@
-name: career-learning
+name: arahkarir
 
 services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: career_learning
-      POSTGRES_USER: career_learning
-      POSTGRES_PASSWORD: career_learning
+      POSTGRES_DB: arahkarir
+      POSTGRES_USER: arahkarir
+      POSTGRES_PASSWORD: arahkarir
     ports:
       - "5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U career_learning -d career_learning"]
+      test: ["CMD-SHELL", "pg_isready -U arahkarir -d arahkarir"]
       interval: 5s
       timeout: 5s
       retries: 10

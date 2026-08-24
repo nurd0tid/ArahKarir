@@ -1,4 +1,6 @@
 <x-mail::message>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">Kode verifikasi ArahKarir berlaku terbatas dan hanya untuk akunmu.</div>
+
 # Verifikasi emailmu
 
 Halo {{ $recipientName }},

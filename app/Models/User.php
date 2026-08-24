@@ -118,6 +118,12 @@ class User extends Authenticatable
         return $this->hasMany(SupportTicket::class);
     }
 
+    /** @return HasMany<MemberStageProgression, $this> */
+    public function memberStageProgressions(): HasMany
+    {
+        return $this->hasMany(MemberStageProgression::class);
+    }
+
     /** @return HasMany<LearningGroupJoinEvent, $this> */
     public function learningGroupJoinEvents(): HasMany
     {

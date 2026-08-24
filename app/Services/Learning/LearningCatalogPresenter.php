@@ -14,25 +14,36 @@ use App\Services\Commerce\EntitlementResolver;
 
 final readonly class LearningCatalogPresenter
 {
-    public function __construct(private EntitlementResolver $entitlements) {}
+    public function __construct(private EntitlementResolver $entitlements, private MemberStageProgressionService $progressions) {}
 
     /** @return list<StageCatalogItem> */
-    public function stages(Season $season): array
+    public function stages(User $user, Season $season): array
     {
-        return Stage::query()
+        $stages = Stage::query()
             ->whereBelongsTo($season)
             ->where('status', StageStatus::Active)
             ->withCount(['resources' => fn ($query) => $query->whereIn('status', [LearningResourceStatus::Published, LearningResourceStatus::Upcoming])])
             ->orderBy('display_order')
-            ->get()
-            ->map(fn (Stage $stage): StageCatalogItem => new StageCatalogItem(
-                (string) $stage->public_id,
-                (string) $stage->code,
-                (string) $stage->name,
-                (string) ($stage->intro ?: 'Jelajahi modul belajar pada tahap ini.'),
-                (int) $stage->resources_count,
-                route('member.learning.stages.show', $stage),
-            ))
+            ->get();
+        $snapshot = $this->progressions->snapshot($user, $season);
+
+        return $stages
+            ->map(function (Stage $stage, int $index) use ($snapshot): StageCatalogItem {
+                $state = $snapshot->forStage((int) $stage->getKey(), $index === 0);
+
+                return new StageCatalogItem(
+                    (string) $stage->public_id,
+                    (string) $stage->code,
+                    (string) $stage->name,
+                    (string) ($stage->intro ?: 'Jelajahi modul belajar pada tahap ini.'),
+                    (int) $stage->resources_count,
+                    route('member.learning.stages.show', $stage),
+                    $state['status'],
+                    $state['label'],
+                    $state['tone'],
+                    $state['best_score'],
+                );
+            })
             ->all();
     }
 

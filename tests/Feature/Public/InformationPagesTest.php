@@ -14,7 +14,7 @@ it('renders all public information and legal pages as indexed SSR documents', fu
     expect(substr_count($response->getContent(), '<h1'))->toBe(1);
 })->with([
     'about' => ['/tentang-kami', 'Membuat proses belajar terasa lebih jelas'],
-    'consumer service' => ['/layanan-konsumen', 'Bantuan yang jelas ketika kamu membutuhkannya'],
+    'consumer service' => ['/layanan-konsumen', 'Layanan Konsumen'],
     'terms' => ['/terms', 'Syarat & Ketentuan'],
     'privacy' => ['/privacy', 'Kebijakan Privasi'],
 ]);
@@ -40,8 +40,8 @@ it('keeps a functional ticket path when no external contact channel is configure
 
     $this->get('/layanan-konsumen')
         ->assertOk()
-        ->assertSee('Kanal eksternal belum dipublikasikan')
-        ->assertSee('Login sebagai member')
+        ->assertSee('Kanal eksternal sedang diperbarui')
+        ->assertSee('Masuk sebagai member')
         ->assertSee('href="'.route('login').'"', false)
         ->assertDontSee('mailto:', false)
         ->assertDontSee('Buka percakapan');
@@ -53,7 +53,16 @@ it('renders configured WhatsApp Telegram and email service channels', function (
     config()->set('site.contact.telegram_url', 'https://telegram.org/');
 
     $this->get('/layanan-konsumen')->assertOk()
-        ->assertSee('WhatsApp resmi')
-        ->assertSee('Komunitas Telegram')
+        ->assertSee('WhatsApp')
+        ->assertSee('Telegram Group')
         ->assertSee('support@example.test');
+});
+
+it('uses the image-led reference hierarchy without stretching the consumer hero', function () {
+    $this->get('/layanan-konsumen')->assertOk()
+        ->assertSee('data-consumer-hero-image', false)
+        ->assertSee('object-contain object-bottom', false)
+        ->assertSee('Butuh bantuan teknis?')
+        ->assertSee('Buat tiket melalui akunmu')
+        ->assertSee('Ikuti kabar ArahKarir');
 });

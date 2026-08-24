@@ -11,5 +11,9 @@ final readonly class StageCatalogItem
         public string $intro,
         public int $moduleCount,
         public string $url,
+        public string $progressStatus = 'upcoming',
+        public string $progressLabel = 'Tahap berikutnya',
+        public string $progressTone = 'neutral',
+        public ?float $bestScore = null,
     ) {}
 }

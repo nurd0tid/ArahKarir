@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Actions\Auth\DetectActiveDeviceConflict;
 use App\Actions\Auth\RecordAuthenticatedSession;
 use App\Actions\Auth\ResetUserPassword;
+use App\Enums\RoleName;
 use App\Http\Responses\AuthLoginResponse;
 use App\Http\Responses\GenericPasswordResetLinkResponse;
 use App\Models\User;
@@ -61,6 +62,15 @@ class FortifyServiceProvider extends ServiceProvider
                 return null;
             }
 
+            if ($request->string('login_context')->toString() === 'backoffice' && ! $user->hasAnyRole([
+                RoleName::Superadmin->value,
+                RoleName::Admin->value,
+                RoleName::Staff->value,
+                RoleName::CustomerService->value,
+            ])) {
+                return null;
+            }
+
             return $user;
         });
 
@@ -88,8 +98,5 @@ class FortifyServiceProvider extends ServiceProvider
             return Limit::perMinute(3)->by($key);
         });
 
-        $this->app->booted(function (): void {
-            app('router')->getRoutes()->getByName('password.email')?->middleware('throttle:password-reset-link');
-        });
     }
 }

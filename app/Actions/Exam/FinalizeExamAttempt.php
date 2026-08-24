@@ -17,11 +17,12 @@ use App\Models\ExamAttemptEvent;
 use App\Models\User;
 use App\Services\Exam\QuestionAnswerKeyService;
 use App\Services\Exam\QuestionTypeRegistry;
+use App\Services\Learning\MemberStageProgressionService;
 use Illuminate\Support\Facades\DB;
 
 final readonly class FinalizeExamAttempt
 {
-    public function __construct(private QuestionTypeRegistry $types, private QuestionAnswerKeyService $keys, private AwardXp $awardXp) {}
+    public function __construct(private QuestionTypeRegistry $types, private QuestionAnswerKeyService $keys, private AwardXp $awardXp, private MemberStageProgressionService $stageProgressions) {}
 
     public function execute(User $user, ExamAttempt $attempt, ExamFinalizationReason $reason, ?string $requestId = null): FinalizedAttemptResult
     {
@@ -34,7 +35,7 @@ final readonly class FinalizeExamAttempt
                 return new FinalizedAttemptResult($locked, true);
             }
 
-            $locked->loadMissing(['items.questionVersion.question', 'items.answer', 'subtests', 'publication.season']);
+            $locked->loadMissing(['items.questionVersion.question', 'items.answer', 'subtests', 'publication.season', 'examSet.stage']);
             $score = 0.0;
             $max = 0.0;
             $correct = 0;
@@ -81,6 +82,7 @@ final readonly class FinalizeExamAttempt
                 $subtest->forceFill(['status' => $reason === ExamFinalizationReason::AutoSubmitted ? ExamAttemptSubtestStatus::AutoSubmitted : ExamAttemptSubtestStatus::Submitted, 'finalized_at' => $submittedAt])->save();
             }
             ExamAttemptEvent::query()->create(['exam_attempt_id' => $locked->getKey(), 'actor_user_id' => $user->getKey(), 'event_type' => 'attempt.'.$reason->value, 'request_id' => $requestId, 'safe_metadata' => ['correct_count' => $correct, 'wrong_count' => $wrong, 'unanswered_count' => $unanswered], 'created_at' => $submittedAt]);
+            $this->stageProgressions->recordFinalizedAttempt($user, $locked);
             if ($locked->ranking_eligible_snapshot) {
                 RefreshLeaderboardsForAttempt::dispatch($locked->public_id)->afterCommit();
             }

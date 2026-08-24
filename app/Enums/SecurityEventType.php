@@ -11,4 +11,5 @@ enum SecurityEventType: string
     case SessionRevoked = 'session_revoked';
     case Logout = 'logout';
     case RoleChanged = 'role_changed';
+    case PrivilegedPasswordResetRequested = 'privileged_password_reset_requested';
 }

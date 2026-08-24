@@ -1,4 +1,6 @@
 <x-mail::message>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">Pemberitahuan keamanan penting untuk akun ArahKarir.</div>
+
 # Perubahan keamanan akun
 
 Halo {{ $recipientName }},

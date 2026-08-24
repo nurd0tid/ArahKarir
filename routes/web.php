@@ -5,12 +5,14 @@ use App\Data\Commerce\MemberPlanItem;
 use App\Data\Gamification\XpLevelProgress;
 use App\Data\Learning\LearningResourceCard;
 use App\Data\Learning\StageCatalogItem;
+use App\Data\Learning\StageProgressionSnapshot;
 use App\Data\Member\ProfileCompletionResult;
 use App\Data\Season\SeasonOption;
 use App\Enums\AvatarKind;
 use App\Enums\ExamKind;
 use App\Enums\RoleName;
 use App\Enums\SeasonStatus;
+use App\Enums\TransactionalMailType;
 use App\Http\Controllers\Admin\BackofficeDashboardController;
 use App\Http\Controllers\Admin\BlogCategoryController as AdminBlogCategoryController;
 use App\Http\Controllers\Admin\BlogPostController as AdminBlogPostController;
@@ -50,6 +52,7 @@ use App\Http\Controllers\Ui\ExamPreviewController;
 use App\Http\Controllers\Ui\LearningPreviewController;
 use App\Http\Controllers\Ui\QuestionReportPreviewController;
 use App\Http\Responses\ApiResponse;
+use App\Mail\TransactionalMail;
 use App\Models\MemberProfile;
 use App\Models\RankingSeason;
 use App\Models\Season;
@@ -79,6 +82,7 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/login/device', [DeviceLoginController::class, 'show'])->name('login.device.show');
     Route::post('/login/device/takeover', [DeviceLoginController::class, 'takeover'])->name('login.device.takeover');
     Route::post('/login/device/cancel', [DeviceLoginController::class, 'cancel'])->name('login.device.cancel');
+    Route::get('/admin/login', fn () => view('auth.login', ['backofficeLogin' => true]))->name('admin.login');
 });
 
 Route::prefix('email/otp')->name('verification.otp.')->middleware('auth')->group(function (): void {
@@ -136,6 +140,7 @@ Route::middleware(['auth', 'account.active', 'backoffice'])->group(function (): 
         ->name('mentor.dashboard');
     Route::get('/admin/access/users', [UserAccessController::class, 'index'])->name('admin.access.users.index');
     Route::put('/admin/access/users/{user}/role', [UserAccessController::class, 'updateRole'])->name('admin.access.users.role.update');
+    Route::post('/admin/access/users/{user}/password-reset', [UserAccessController::class, 'requestPasswordReset'])->middleware('throttle:5,1')->name('admin.access.users.password-reset');
 
     Route::get('/admin/members', OperationsIndexController::class)->defaults('module', 'members')->middleware('permission:members.lookup.safe')->name('admin.members.index');
     Route::get('/admin/access/roles', OperationsIndexController::class)->defaults('module', 'roles')->middleware('permission:roles.view')->name('admin.access.roles.index');
@@ -388,15 +393,16 @@ if (app()->environment(['local', 'testing'])) {
     $learningPreviewData = static function (string $state = 'success') use ($seasonPreviewContext): array {
         $context = $seasonPreviewContext();
         $stages = [
-            new StageCatalogItem('01K3M9T7QK0000000000000501', 'STAGE_1', 'Tahap 1', 'Bangun fondasi melalui tryout dan latihan terstruktur.', 5, url('/ui/member/learning/stage')),
-            new StageCatalogItem('01K3M9T7QK0000000000000502', 'STAGE_2', 'Tahap 2', 'Perdalam kompetensi melalui simulasi dan materi per kategori.', 5, url('/ui/member/learning/stage')),
-            new StageCatalogItem('01K3M9T7QK0000000000000503', 'STAGE_3', 'Tahap 3', 'Siapkan tahap lanjutan dengan latihan cepat dan kelas.', 5, url('/ui/member/learning/stage')),
+            new StageCatalogItem('01K3M9T7QK0000000000000501', 'STAGE_1', 'Tahap 1', 'Bangun fondasi melalui tryout dan latihan terstruktur.', 5, url('/ui/member/learning/stage'), 'completed', 'Tahap selesai', 'success', 84.5),
+            new StageCatalogItem('01K3M9T7QK0000000000000502', 'STAGE_2', 'Tahap 2', 'Perdalam kompetensi melalui simulasi dan materi per kategori.', 5, url('/ui/member/learning/stage'), 'current', 'Fokus saat ini', 'info', 68.0),
+            new StageCatalogItem('01K3M9T7QK0000000000000503', 'STAGE_3', 'Tahap 3', 'Siapkan tahap lanjutan dengan latihan cepat dan kelas.', 5, url('/ui/member/learning/stage'), 'upcoming', 'Tahap berikutnya', 'neutral'),
         ];
 
         return array_merge($context, [
             'title' => 'Katalog Belajar',
             'season' => $context['activeMemberSeason'],
             'stages' => $state === 'empty' ? [] : $stages,
+            'stageProgression' => new StageProgressionSnapshot([], false, 1, 3),
             'loadingPreview' => $state === 'loading',
             'errorPreview' => $state === 'error',
         ]);
@@ -450,6 +456,10 @@ if (app()->environment(['local', 'testing'])) {
         'maskedEmail' => 'me••••@example.test',
     ])->name('ui.preview.auth.otp');
     Route::view('/ui/auth/verified', 'auth.email-verified')->name('ui.preview.auth.verified');
+    Route::get('/ui/mail/password-reset', fn () => response((new TransactionalMail(TransactionalMailType::PasswordReset, 'Nadia Aulia', [
+        'action_url' => url('/ui/mail/password-reset#reset'),
+        'expires_minutes' => 60,
+    ]))->render()))->name('ui.preview.mail.password-reset');
     Route::get('/ui/blog', [BlogPreviewController::class, 'index'])->name('ui.preview.blog');
     Route::get('/ui/blog/article', [BlogPreviewController::class, 'show'])->name('ui.preview.blog.show');
     Route::view('/ui/public', 'ui.public-preview')->name('ui.preview.public');

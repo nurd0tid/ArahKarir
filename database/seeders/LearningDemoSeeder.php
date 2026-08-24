@@ -4,11 +4,14 @@ namespace Database\Seeders;
 
 use App\Enums\LearningResourceStatus;
 use App\Enums\LearningResourceType;
+use App\Enums\MemberStageProgressStatus;
 use App\Enums\StageStatus;
 use App\Models\Feature;
 use App\Models\LearningResource;
+use App\Models\MemberStageProgression;
 use App\Models\Season;
 use App\Models\Stage;
+use App\Models\User;
 use App\Support\Demo\DemoEnvironmentGuard;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -32,11 +35,38 @@ final class LearningDemoSeeder extends Seeder
                 [$name, $slug, $intro] = $definition;
                 $stage = Stage::query()->updateOrCreate(
                     ['season_id' => $season->getKey(), 'code' => (string) $order],
-                    ['name' => $name, 'slug' => $slug, 'intro' => $intro, 'display_order' => array_search($order, array_keys($stageDefinitions), true) + 1, 'status' => StageStatus::Active, 'metadata' => []],
+                    ['name' => $name, 'slug' => $slug, 'intro' => $intro, 'display_order' => array_search($order, array_keys($stageDefinitions), true) + 1, 'status' => StageStatus::Active, 'metadata' => ['progression' => ['passing_score' => 70]]],
                 );
                 $this->seedResources($season, $stage);
             }
+
+            $this->seedStageProgressions($season);
         });
+    }
+
+    private function seedStageProgressions(Season $season): void
+    {
+        $stages = Stage::query()->whereBelongsTo($season)->orderBy('display_order')->get()->keyBy('code');
+        $definitions = [
+            'member.stage1@career.test' => ['STAGE_1' => MemberStageProgressStatus::Current],
+            'member.stage2@career.test' => ['STAGE_1' => MemberStageProgressStatus::Completed, 'STAGE_2' => MemberStageProgressStatus::Current],
+            'member.complete@career.test' => ['STAGE_1' => MemberStageProgressStatus::Completed, 'STAGE_2' => MemberStageProgressStatus::Completed, 'STAGE_3' => MemberStageProgressStatus::Completed],
+        ];
+
+        foreach ($definitions as $email => $states) {
+            $user = User::query()->where('email', $email)->firstOrFail();
+            foreach ($states as $code => $status) {
+                $stage = $stages->get($code);
+                if (! $stage instanceof Stage) {
+                    continue;
+                }
+                $completed = $status === MemberStageProgressStatus::Completed;
+                MemberStageProgression::query()->updateOrCreate(
+                    ['user_id' => $user->getKey(), 'season_id' => $season->getKey(), 'stage_id' => $stage->getKey()],
+                    ['status' => $status, 'best_score' => $completed ? 84 + (int) $stage->display_order : null, 'qualifying_attempts' => $completed ? 1 : 0, 'completed_by_attempt_id' => null, 'started_at' => now()->subDays(10 - (int) $stage->display_order), 'completed_at' => $completed ? now()->subDays(6 - (int) $stage->display_order) : null],
+                );
+            }
+        }
     }
 
     private function seedResources(Season $season, Stage $stage): void

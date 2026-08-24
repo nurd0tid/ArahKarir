@@ -23,6 +23,6 @@ final class TransactionalMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(markdown: $this->type->template());
+        return new Content(markdown: $this->type->template(), text: 'mail.text.transactional');
     }
 }
