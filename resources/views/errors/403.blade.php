@@ -1,0 +1,6 @@
+@extends('layouts.error')
+@section('status', '403')
+@section('title', 'Akses tidak diizinkan')
+@section('message', 'Akun ini tidak mempunyai izin untuk membuka halaman tersebut. Kembali ke area yang tersedia atau hubungi dukungan bila menurutmu ini keliru.')
+@section('primary_label', 'Kembali ke Beranda')
+@section('primary_href', url('/'))

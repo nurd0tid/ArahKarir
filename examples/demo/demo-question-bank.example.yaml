@@ -1,0 +1,47 @@
+# Synthetic example taxonomy. Do not copy reference-site questions.
+stages:
+  stage_1:
+    categories:
+      - code: S1_VERBAL
+        types: [single_choice, tri_state_statement]
+      - code: S1_NUMERICAL
+        types: [numeric_input, single_choice]
+      - code: S1_DIGIT_SYMBOL
+        types: [image_single_choice]
+      - code: S1_DIAGRAMMATICAL
+        types: [image_single_choice]
+  stage_2:
+    categories:
+      - code: S2_TPU
+        types: [single_choice]
+      - code: S2_TPK
+        types: [single_choice]
+      - code: S2_TBI_STRUCTURE
+        types: [single_choice]
+      - code: S2_TBI_WRITTEN
+        types: [single_choice]
+      - code: S2_TBI_READING
+        types: [passage_single_choice]
+  stage_3:
+    categories:
+      - code: S3_SPEED
+        types: [speed_item]
+
+tryouts:
+  - code: FREE_STAGE1_TRYOUT_01
+    is_free: true
+    max_attempts: 3
+    ranking_attempt_policy: first_valid
+    subtests:
+      - category: S1_VERBAL
+        duration_seconds: 720
+        navigation_mode: sequential_answer_required
+      - category: S1_NUMERICAL
+        duration_seconds: 600
+        navigation_mode: sequential_no_backtrack
+      - category: S1_DIGIT_SYMBOL
+        duration_seconds: 420
+        navigation_mode: sequential_answer_required
+      - category: S1_DIAGRAMMATICAL
+        duration_seconds: 450
+        navigation_mode: sequential_answer_required

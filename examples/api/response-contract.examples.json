@@ -1,0 +1,57 @@
+{
+  "examples": {
+    "success_answer_saved": {
+      "success": true,
+      "code": "EXAM_ANSWER_SAVED",
+      "message": "Jawaban tersimpan.",
+      "data": {
+        "item_id": "01KITEM",
+        "accepted_client_seq": 17,
+        "saved_at": "2026-08-23T11:00:00Z"
+      },
+      "errors": null,
+      "meta": {
+        "request_id": "01KREQ",
+        "timestamp": "2026-08-23T11:00:00Z"
+      }
+    },
+    "next_requires_answer": {
+      "success": false,
+      "code": "EXAM_CURRENT_QUESTION_ANSWER_REQUIRED",
+      "message": "Berikan jawaban terlebih dahulu.",
+      "data": null,
+      "errors": null,
+      "meta": {
+        "request_id": "01KREQ",
+        "timestamp": "2026-08-23T11:00:00Z"
+      }
+    },
+    "question_report_created": {
+      "success": true,
+      "code": "QUESTION_REPORT_CREATED",
+      "message": "Laporan soal berhasil dikirim.",
+      "data": {
+        "report_id": "01KREPORT",
+        "status": "open"
+      },
+      "errors": null,
+      "meta": {
+        "request_id": "01KREQ",
+        "timestamp": "2026-08-23T11:00:00Z"
+      }
+    },
+    "live_class_subscription_required": {
+      "success": false,
+      "code": "LIVE_CLASS_SUBSCRIPTION_REQUIRED",
+      "message": "Paket aktif diperlukan untuk bergabung ke kelas ini.",
+      "data": {
+        "purchase_route": "/member/packages"
+      },
+      "errors": null,
+      "meta": {
+        "request_id": "01KREQ",
+        "timestamp": "2026-08-23T11:00:00Z"
+      }
+    }
+  }
+}

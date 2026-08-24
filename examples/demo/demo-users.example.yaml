@@ -1,0 +1,80 @@
+# Local/testing example only. Seeder must refuse production.
+demo_password_env: DEMO_PASSWORD
+users:
+  - key: superadmin
+    email: superadmin@career.test
+    role: Superadmin
+    verified: true
+    profile_complete: true
+  - key: admin
+    email: admin@career.test
+    role: Admin
+    verified: true
+    profile_complete: true
+  - key: staff
+    email: staff@career.test
+    role: Staff
+    verified: true
+    profile_complete: true
+  - key: cs
+    email: cs@career.test
+    role: Customer Service
+    verified: true
+    profile_complete: true
+  - key: mentor
+    email: mentor@career.test
+    role: Mentor
+    verified: true
+    profile_complete: true
+  - key: free
+    email: member.free@career.test
+    role: Member
+    verified: true
+    profile_complete: true
+    plan: FREE
+  - key: trial
+    email: member.trial@career.test
+    role: Member
+    verified: true
+    profile_complete: true
+    plan: TRIAL_7D
+  - key: stage1
+    email: member.stage1@career.test
+    role: Member
+    verified: true
+    profile_complete: true
+    plan: FOCUS_STAGE_1
+  - key: stage2
+    email: member.stage2@career.test
+    role: Member
+    verified: true
+    profile_complete: true
+    plan: FOCUS_STAGE_2
+  - key: complete
+    email: member.complete@career.test
+    role: Member
+    verified: true
+    profile_complete: true
+    plan: COMPLETE
+  - key: expired
+    email: member.expired@career.test
+    role: Member
+    verified: true
+    profile_complete: true
+    subscription_state: expired
+  - key: incomplete
+    email: member.incomplete@career.test
+    role: Member
+    verified: true
+    profile_complete: false
+  - key: unverified
+    email: member.unverified@career.test
+    role: Member
+    verified: false
+    profile_complete: false
+  - key: device_takeover
+    email: member.device@career.test
+    role: Member
+    verified: true
+    profile_complete: true
+    fixture: active_other_device_session

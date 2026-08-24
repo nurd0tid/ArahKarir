@@ -1,0 +1,6 @@
+@extends('layouts.error')
+@section('status', '419')
+@section('title', 'Sesi atau formulir telah kedaluwarsa')
+@section('message', 'Muat ulang halaman sebelum mengirim kembali. Jika kamu sedang mengerjakan ujian, masuk lagi melalui halaman attempt agar state tersimpan dapat dipulihkan dengan aman.')
+@section('primary_label', 'Muat Beranda')
+@section('primary_href', url('/'))

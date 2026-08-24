@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="title description">
+  <title id="title">Avatar preset laki-laki ArahKarier</title>
+  <desc id="description">Ilustrasi orisinal bergaya geometris dengan warna hijau dan biru.</desc>
+  <rect width="320" height="320" rx="72" fill="#f0fdfa"/>
+  <circle cx="160" cy="126" r="58" fill="#efb171"/>
+  <path d="M101 116c6-51 29-77 65-77 40 0 61 28 58 78l-18-19-15 10-18-18-22 17-18-14-32 23Z" fill="#0f3d3e"/>
+  <path d="M75 290c9-72 38-108 85-108s76 36 85 108H75Z" fill="#065f46"/>
+  <circle cx="139" cy="126" r="6" fill="#1e293b"/>
+  <circle cx="183" cy="126" r="6" fill="#1e293b"/>
+  <path d="M139 152c14 12 29 12 43 0" fill="none" stroke="#7c2d12" stroke-linecap="round" stroke-width="7"/>
+  <path d="M113 215h94M160 190v94" fill="none" stroke="#67e8f9" stroke-linecap="round" stroke-width="12"/>
+</svg>

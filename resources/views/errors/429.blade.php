@@ -1,0 +1,6 @@
+@extends('layouts.error')
+@section('status', '429')
+@section('title', 'Terlalu banyak permintaan')
+@section('message', 'Kami membatasi permintaan sementara untuk menjaga layanan tetap aman. Tunggu sebentar sebelum mencoba kembali.')
+@section('primary_label', 'Kembali ke Beranda')
+@section('primary_href', url('/'))

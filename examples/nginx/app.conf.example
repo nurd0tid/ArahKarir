@@ -1,0 +1,97 @@
+# TEMPLATE / REFERENCE ONLY.
+# Adapt PHP socket, domain, TLS certificate and paths to the actual VPS.
+
+limit_req_zone $binary_remote_addr zone=auth_burst:10m rate=10r/s;
+
+server {
+    listen 80;
+    server_name example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name example.com;
+
+    root /var/www/career-learning/current/public;
+    index index.php;
+
+    # ssl_certificate ...;
+    # ssl_certificate_key ...;
+
+    client_max_body_size 26m;
+
+    server_tokens off;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    # HSTS/CSP should be enabled after the project-specific policy is tested.
+
+    error_page 502 /_errors/502.html;
+    error_page 503 /_errors/503.html;
+    error_page 504 /_errors/504.html;
+
+    location /_errors/ {
+        internal;
+        alias /var/www/career-learning/shared/errors/;
+    }
+
+    location /build/ {
+        try_files $uri =404;
+        expires 1y;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    location = /health/ready {
+        allow 127.0.0.1;
+        allow ::1;
+        # Add only the private address of an approved load balancer/monitor.
+        deny all;
+        try_files $uri /index.php?$query_string;
+    }
+
+    location = /login {
+        limit_req zone=auth_burst burst=20 nodelay;
+        try_files $uri /index.php?$query_string;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        try_files $uri =404;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_param DOCUMENT_ROOT $realpath_root;
+        fastcgi_param HTTP_PROXY "";
+        # Keep the template portable across distributions whose
+        # fastcgi_params file omits request headers.
+        fastcgi_param HTTP_HOST $http_host;
+        fastcgi_param HTTP_ACCEPT $http_accept;
+        fastcgi_param HTTP_AUTHORIZATION $http_authorization;
+        fastcgi_param HTTP_COOKIE $http_cookie;
+        fastcgi_param HTTP_ORIGIN $http_origin;
+        fastcgi_param HTTP_REFERER $http_referer;
+        fastcgi_param HTTP_USER_AGENT $http_user_agent;
+        fastcgi_param HTTP_X_REQUEST_ID $http_x_request_id;
+        fastcgi_param HTTP_X_XSRF_TOKEN $http_x_xsrf_token;
+        # Adapt socket:
+        fastcgi_pass unix:/run/php/career-learning.sock;
+        fastcgi_connect_timeout 10s;
+        fastcgi_read_timeout 120s;
+        fastcgi_send_timeout 120s;
+    }
+
+    location ~ ^/(?:\.env|composer\.(?:json|lock)|package(?:-lock)?\.json|artisan|storage|vendor|bootstrap/cache) {
+        deny all;
+        return 404;
+    }
+
+    location ~ /\. {
+        deny all;
+        return 404;
+    }
+}

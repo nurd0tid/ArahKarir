@@ -1,0 +1,7 @@
+@extends('layouts.error')
+@section('status', '500')
+@section('title', 'Terjadi kendala pada layanan')
+@section('message', 'Permintaan belum dapat diselesaikan. Coba kembali beberapa saat lagi dan sertakan ID permintaan berikut bila menghubungi dukungan.')
+@section('request_id', app(\App\Support\Http\RequestContext::class)->requestId(request()))
+@section('primary_label', 'Coba dari Beranda')
+@section('primary_href', url('/'))

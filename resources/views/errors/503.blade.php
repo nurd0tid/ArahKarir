@@ -1,0 +1,7 @@
+@extends('layouts.error')
+@section('status', '503')
+@section('title', 'Layanan sedang tidak tersedia')
+@section('message', 'Aplikasi sedang menjalani pemeliharaan atau belum siap menerima permintaan. Coba kembali beberapa saat lagi.')
+@section('request_id', app(\App\Support\Http\RequestContext::class)->requestId(request()))
+@section('primary_label', 'Periksa Kembali')
+@section('primary_href', url('/'))

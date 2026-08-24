@@ -1,0 +1,25 @@
+live_classes:
+  - code: LC_UPCOMING_STAGE2
+    stage: 2
+    provider: zoom
+    state_fixture: upcoming
+    entitlement: live_class.premium.join
+    starts_offset: +2d
+    join_window_minutes_before: 15
+  - code: LC_LIVE_STAGE2
+    stage: 2
+    provider: zoom
+    state_fixture: live
+    entitlement: live_class.premium.join
+    starts_offset: -10m
+    ends_offset: +50m
+  - code: LC_ENDED_STAGE2
+    stage: 2
+    provider: zoom
+    state_fixture: ended
+    entitlement: live_class.premium.join
+    ends_offset: -1d
+    recording:
+      provider: youtube
+      fixture_video_id: DEMO_ALLOWLISTED_VIDEO_ID
+      entitlement: recording.premium.read

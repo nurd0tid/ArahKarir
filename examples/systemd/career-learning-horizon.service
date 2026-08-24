@@ -1,0 +1,20 @@
+[Unit]
+Description=Career Learning Laravel Horizon
+After=network.target redis-server.service postgresql.service
+Wants=redis-server.service postgresql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/career-learning/current
+ExecStart=/usr/bin/php artisan horizon
+ExecReload=/usr/bin/php artisan horizon:terminate
+Restart=always
+RestartSec=5
+TimeoutStopSec=360
+KillSignal=SIGTERM
+SyslogIdentifier=career-learning-horizon
+
+[Install]
+WantedBy=multi-user.target

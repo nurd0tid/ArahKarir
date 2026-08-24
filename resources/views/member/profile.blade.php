@@ -1,0 +1,75 @@
+@extends('layouts.member')
+
+@section('title', 'Profil Member')
+
+@php
+    $enumValue = fn ($value) => $value instanceof \BackedEnum ? $value->value : $value;
+    $provinceValue = old('province_id', data_get($profile, 'province.public_id'));
+    $cityValue = old('city_id', data_get($profile, 'city.public_id'));
+    $universityChoice = old('university_choice', $enumValue(data_get($profile, 'university_choice')) ?: 'catalog');
+    $universityValue = old('university_id', data_get($profile, 'university.public_id'));
+    $majorChoice = old('major_choice', $enumValue(data_get($profile, 'major_choice')) ?: 'catalog');
+    $majorValue = old('major_id', data_get($profile, 'major.public_id'));
+    $seasonValue = old('active_season_id', $selectedSeasonPublicId ?? null);
+    $avatarKind = old('avatar_kind', $enumValue(data_get($profile, 'avatar_kind')) ?: 'preset_male');
+@endphp
+
+@section('content')
+    <x-ui.page-header eyebrow="Akun member" title="Lengkapi profilmu" description="Data ini membantu sistem menentukan konteks belajar. Semua keputusan akses tetap diverifikasi oleh server." />
+
+    <section class="mb-6 rounded-2xl border border-sky-200 bg-sky-50 p-5" aria-labelledby="profile-progress-title">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><p id="profile-progress-title" class="font-bold text-sky-950">Kelengkapan profil {{ $completionPercent }}%</p><p class="mt-1 text-sm leading-6 text-sky-900">Isi data diri, pendidikan, season, dan pilih visual profil. Kamu tetap dapat kembali ke dashboard kapan saja.</p></div><div class="h-2.5 w-full max-w-xs overflow-hidden rounded-full bg-white" role="progressbar" aria-label="Kelengkapan profil" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $completionPercent }}"><div class="h-full rounded-full bg-brand-600" style="width: {{ $completionPercent }}%"></div></div></div>
+    </section>
+
+    @if ($errors->any())
+        <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-900" role="alert" tabindex="-1" data-validation-summary><p class="font-bold">Periksa kembali data berikut:</p><ul class="mt-2 list-disc space-y-1 pl-5">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+    @endif
+
+    <form method="POST" action="{{ route('member.profile.update') }}" enctype="multipart/form-data" data-loading-form
+        x-data="profileForm({ cityEndpointTemplate: @js($cityEndpointTemplate), avatarKind: @js($avatarKind), avatarPreview: @js($avatarUrl) })"
+        class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        @csrf
+        @method('PUT')
+
+        <div class="space-y-6">
+            <x-ui.card>
+                <div class="flex items-center gap-4 border-b border-slate-200 pb-5"><img :src="avatarPreview" src="{{ $avatarUrl }}" alt="Preview avatar" class="size-16 rounded-2xl bg-brand-50 object-cover"><div><h2 class="text-xl font-bold text-slate-950">Data diri</h2><p class="mt-1 text-sm text-slate-500">Identitas dasar dan wilayah domisili.</p></div></div>
+                <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                    <label class="block sm:col-span-2"><span class="text-sm font-bold text-slate-800">Nama lengkap</span><input type="text" name="name" value="{{ old('name', $user->name) }}" required autocomplete="name" maxlength="120" class="mt-2 min-h-12 w-full rounded-xl border border-slate-300 px-4 text-base" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>@error('name')<span id="name-error" class="mt-1 block text-sm text-red-700">{{ $message }}</span>@enderror</label>
+                    <label class="block"><span class="text-sm font-bold text-slate-800">Username</span><input type="text" name="username" value="{{ old('username', data_get($profile, 'username')) }}" required autocomplete="username" maxlength="30" pattern="[a-z0-9_]+" class="mt-2 min-h-12 w-full rounded-xl border border-slate-300 px-4 text-base" @error('username') aria-invalid="true" aria-describedby="username-error" @enderror><span class="mt-1 block text-xs text-slate-500">Huruf kecil, angka, dan garis bawah.</span>@error('username')<span id="username-error" class="mt-1 block text-sm text-red-700">{{ $message }}</span>@enderror</label>
+                    <label class="block"><span class="text-sm font-bold text-slate-800">Email terverifikasi</span><input type="email" value="{{ $user->email }}" disabled class="mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-slate-100 px-4 text-base text-slate-600"><span class="mt-1 block text-xs text-slate-500">Email diubah melalui alur keamanan akun.</span></label>
+                    <label class="block sm:col-span-2"><span class="text-sm font-bold text-slate-800">Nomor WhatsApp</span><input type="tel" name="phone_whatsapp" value="{{ old('phone_whatsapp', data_get($profile, 'phone_whatsapp')) }}" required autocomplete="tel" inputmode="tel" placeholder="+6281234567890" class="mt-2 min-h-12 w-full rounded-xl border border-slate-300 px-4 text-base" @error('phone_whatsapp') aria-invalid="true" aria-describedby="phone-error" @enderror>@error('phone_whatsapp')<span id="phone-error" class="mt-1 block text-sm text-red-700">{{ $message }}</span>@enderror</label>
+                    <label class="block"><span class="text-sm font-bold text-slate-800">Provinsi</span><select name="province_id" required class="mt-2 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base" @change="loadCities($event.target.value)" @error('province_id') aria-invalid="true" @enderror><option value="">Pilih provinsi</option>@foreach ($provinces as $province)<option value="{{ data_get($province, 'public_id') }}" @selected($provinceValue === data_get($province, 'public_id'))>{{ data_get($province, 'name') }}</option>@endforeach</select></label>
+                    <label class="block"><span class="flex items-center justify-between gap-3 text-sm font-bold text-slate-800"><span>Kota/Kabupaten</span><span x-show="cityLoading" x-cloak class="text-xs font-medium text-brand-700">Memuat…</span></span><select x-ref="citySelect" name="city_id" required :disabled="cityLoading" class="mt-2 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base disabled:bg-slate-100" @error('city_id') aria-invalid="true" @enderror><option value="">Pilih kota/kabupaten</option>@foreach ($cities as $city)<option value="{{ data_get($city, 'public_id') }}" @selected($cityValue === data_get($city, 'public_id'))>{{ data_get($city, 'name') }}</option>@endforeach</select>@error('city_id')<span class="mt-1 block text-sm text-red-700">{{ $message }}</span>@enderror</label>
+                </div>
+            </x-ui.card>
+
+            <x-ui.card>
+                <div class="border-b border-slate-200 pb-5"><h2 class="text-xl font-bold text-slate-950">Pendidikan</h2><p class="mt-1 text-sm text-slate-500">Gunakan katalog atau pilih jalur lain/tidak berlaku secara eksplisit.</p></div>
+                <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                    <div class="space-y-3" x-data="{ choice: @js($universityChoice) }"><label class="block"><span class="text-sm font-bold text-slate-800">Pilihan universitas</span><select name="university_choice" x-model="choice" required class="mt-2 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base"><option value="catalog">Pilih dari katalog</option><option value="other">Universitas lainnya</option><option value="not_applicable">Tidak berlaku</option></select></label><label class="block" x-show="choice === 'catalog'"><span class="sr-only">Universitas</span><select name="university_id" :disabled="choice !== 'catalog'" class="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base"><option value="">Pilih universitas</option>@foreach ($universities as $university)<option value="{{ data_get($university, 'public_id') }}" @selected($universityValue === data_get($university, 'public_id'))>{{ data_get($university, 'name') }}</option>@endforeach</select></label><label class="block" x-show="choice === 'other'" x-cloak><span class="sr-only">Nama universitas lainnya</span><input type="text" name="university_other" :disabled="choice !== 'other'" value="{{ old('university_other', data_get($profile, 'university_other')) }}" maxlength="180" placeholder="Tulis nama universitas" class="min-h-12 w-full rounded-xl border border-slate-300 px-4 text-base"></label>@error('university_id')<span class="block text-sm text-red-700">{{ $message }}</span>@enderror @error('university_other')<span class="block text-sm text-red-700">{{ $message }}</span>@enderror</div>
+                    <div class="space-y-3" x-data="{ choice: @js($majorChoice) }"><label class="block"><span class="text-sm font-bold text-slate-800">Pilihan jurusan</span><select name="major_choice" x-model="choice" required class="mt-2 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base"><option value="catalog">Pilih dari katalog</option><option value="other">Jurusan lainnya</option><option value="not_applicable">Tidak berlaku</option></select></label><label class="block" x-show="choice === 'catalog'"><span class="sr-only">Jurusan</span><select name="major_id" :disabled="choice !== 'catalog'" class="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base"><option value="">Pilih jurusan</option>@foreach ($majors as $major)<option value="{{ data_get($major, 'public_id') }}" @selected($majorValue === data_get($major, 'public_id'))>{{ data_get($major, 'name') }}</option>@endforeach</select></label><label class="block" x-show="choice === 'other'" x-cloak><span class="sr-only">Nama jurusan lainnya</span><input type="text" name="major_other" :disabled="choice !== 'other'" value="{{ old('major_other', data_get($profile, 'major_other')) }}" maxlength="180" placeholder="Tulis nama jurusan" class="min-h-12 w-full rounded-xl border border-slate-300 px-4 text-base"></label>@error('major_id')<span class="block text-sm text-red-700">{{ $message }}</span>@enderror @error('major_other')<span class="block text-sm text-red-700">{{ $message }}</span>@enderror</div>
+                    <label class="block"><span class="text-sm font-bold text-slate-800">Tahun lulus</span><input type="number" name="graduation_year" value="{{ old('graduation_year', data_get($profile, 'graduation_year')) }}" required min="1950" max="{{ now()->year + 10 }}" inputmode="numeric" class="mt-2 min-h-12 w-full rounded-xl border border-slate-300 px-4 text-base"></label>
+                    <label class="block"><span class="text-sm font-bold text-slate-800">Mengetahui {{ config('site.brand') }} dari</span><select name="know_us_from" required class="mt-2 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base"><option value="">Pilih salah satu</option>@foreach ($knowUsOptions as $option)<option value="{{ data_get($option, 'value') }}" @selected(old('know_us_from', data_get($profile, 'know_us_from')) === data_get($option, 'value'))>{{ data_get($option, 'label') }}</option>@endforeach</select></label>
+                    <label class="block sm:col-span-2"><span class="text-sm font-bold text-slate-800">Season aktif</span><select name="active_season_id" required class="mt-2 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base"><option value="">Pilih season</option>@foreach ($seasons as $season)<option value="{{ data_get($season, 'public_id') }}" @selected($seasonValue === data_get($season, 'public_id'))>{{ data_get($season, 'name') }}</option>@endforeach</select><span class="mt-1 block text-xs text-slate-500">Pilihan ini dapat diubah kembali melalui selector season.</span></label>
+                </div>
+            </x-ui.card>
+
+            <div class="sticky bottom-3 z-20 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur lg:static lg:flex lg:justify-end lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+                @if ($loadingPreview ?? false)<x-ui.button type="submit" class="w-full lg:w-auto" disabled aria-busy="true"><span class="inline-flex">Menyimpan…</span></x-ui.button>@else<x-ui.button type="submit" class="w-full lg:w-auto" data-loading-button aria-busy="false"><span data-idle-label>Simpan profil</span><span class="hidden" data-loading-label>Menyimpan…</span></x-ui.button>@endif
+            </div>
+        </div>
+
+        <aside class="space-y-5 lg:sticky lg:top-24" aria-label="Pilihan avatar">
+            <x-ui.card>
+                <div class="text-center"><p class="text-sm font-bold uppercase tracking-[.14em] text-brand-700">Visual profil</p><img :src="avatarPreview" src="{{ $avatarUrl }}" alt="Preview avatar terpilih" class="mx-auto mt-4 size-40 rounded-3xl bg-brand-50 object-cover"><p class="mt-3 text-sm text-slate-500">Pilih satu preset orisinal atau unggah foto.</p></div>
+                <fieldset class="mt-6 space-y-3"><legend class="sr-only">Pilih avatar</legend>
+                    <label class="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 p-3 has-[:checked]:border-brand-600 has-[:checked]:ring-2 has-[:checked]:ring-brand-200"><input type="radio" name="avatar_kind" value="preset_female" x-model="avatarKind" @change="avatarPreview = @js(asset('images/avatar-presets/preset-female.png'))"><img src="{{ asset('images/avatar-presets/preset-female.png') }}" alt="" class="size-12 rounded-xl object-contain"><span class="font-semibold text-slate-800">Preset perempuan</span></label>
+                    <label class="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 p-3 has-[:checked]:border-brand-600 has-[:checked]:ring-2 has-[:checked]:ring-brand-200"><input type="radio" name="avatar_kind" value="preset_male" x-model="avatarKind" @change="avatarPreview = @js(asset('images/avatar-presets/preset-male.png'))"><img src="{{ asset('images/avatar-presets/preset-male.png') }}" alt="" class="size-12 rounded-xl object-contain"><span class="font-semibold text-slate-800">Preset laki-laki</span></label>
+                    <label class="block rounded-2xl border border-slate-200 p-3 has-[:checked]:border-brand-600 has-[:checked]:ring-2 has-[:checked]:ring-brand-200"><span class="flex min-h-11 cursor-pointer items-center gap-3"><input type="radio" name="avatar_kind" value="photo" x-model="avatarKind"><span class="font-semibold text-slate-800">Foto sendiri</span></span><input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp" class="mt-3 block w-full text-sm text-slate-600 file:mr-3 file:rounded-xl file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-800" @change="selectPhoto($event)" :disabled="avatarKind !== 'photo'"><span class="mt-2 block text-xs leading-5 text-slate-500">JPG, PNG, atau WebP; 128–4096px; maksimum 2 MB.</span></label>
+                </fieldset>
+                @error('profile_photo')<p class="mt-3 text-sm text-red-700">{{ $message }}</p>@enderror
+            </x-ui.card>
+        </aside>
+    </form>
+@endsection

@@ -1,0 +1,6 @@
+@extends('layouts.error')
+@section('status', '404')
+@section('title', 'Halaman tidak ditemukan')
+@section('message', 'Alamat mungkin berubah, sudah tidak tersedia, atau belum pernah ada. Periksa kembali alamatnya atau lanjutkan dari beranda.')
+@section('primary_label', 'Buka Beranda')
+@section('primary_href', url('/'))

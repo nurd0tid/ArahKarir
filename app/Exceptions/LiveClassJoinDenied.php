@@ -1,0 +1,13 @@
+<?php
+
+namespace App\Exceptions;
+
+use RuntimeException;
+
+final class LiveClassJoinDenied extends RuntimeException
+{
+    public function __construct(public readonly string $errorCode, string $message, public readonly int $status)
+    {
+        parent::__construct($message);
+    }
+}
