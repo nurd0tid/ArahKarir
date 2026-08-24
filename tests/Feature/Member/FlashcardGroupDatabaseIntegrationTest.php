@@ -6,6 +6,7 @@ use App\Models\FlashcardDeck;
 use App\Models\LearningGroup;
 use App\Models\LearningGroupJoinEvent;
 use App\Models\LearningGroupSecret;
+use App\Models\Season;
 use App\Models\User;
 use Database\Seeders\FlashcardGroupDemoSeeder;
 
@@ -33,6 +34,29 @@ it('seeds flashcard and group learning data idempotently with separated secrets'
         ->and(LearningGroup::query()->count())->toBe(3)
         ->and(LearningGroupSecret::query()->count())->toBe(3)
         ->and(LearningGroup::query()->where('is_free', true)->count())->toBe(2);
+})->skip(fn (): bool => ! flashcardGroupDatabaseTestsEnabled(), 'Requires the configured PostgreSQL test database.');
+
+it('archives obsolete demo groups so only the three canonical choices remain published', function () {
+    $season = Season::query()->where('is_default', true)->firstOrFail();
+    $legacy = LearningGroup::query()->create([
+        'season_id' => $season->getKey(),
+        'provider' => 'telegram',
+        'name' => 'Komunitas Telegram Gratis',
+        'summary' => 'Fixture lama yang tidak lagi menjadi pilihan canonical.',
+        'status' => 'published',
+        'is_free' => true,
+        'display_order' => 99,
+        'published_at' => now(),
+    ]);
+
+    $this->seed(FlashcardGroupDemoSeeder::class);
+
+    expect($legacy->refresh()->status->value)->toBe('archived')
+        ->and(LearningGroup::query()->where('status', 'published')->pluck('name')->sort()->values()->all())->toBe([
+            'Telegram Gratis',
+            'WhatsApp Gratis',
+            'WhatsApp Premium',
+        ]);
 })->skip(fn (): bool => ! flashcardGroupDatabaseTestsEnabled(), 'Requires the configured PostgreSQL test database.');
 
 it('returns only configured free preview cards and never hidden cards', function () {

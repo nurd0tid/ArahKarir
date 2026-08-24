@@ -69,11 +69,17 @@ final class FlashcardGroupDemoSeeder extends Seeder
                 }
             }
 
-            foreach ([
+            $groupDefinitions = [
                 ['telegram', 'Telegram Gratis', 'Diskusi umum dan pengumuman belajar.', true, null, config('learning.demo_group_urls.telegram_free')],
                 ['whatsapp', 'WhatsApp Gratis', 'Tempat bertanya dan saling menjaga ritme belajar.', true, null, config('learning.demo_group_urls.whatsapp_free')],
                 ['whatsapp', 'WhatsApp Premium', 'Pendampingan komunitas intensif untuk pelanggan Complete.', false, $groupFeature->getKey(), config('learning.demo_group_urls.whatsapp_premium')],
-            ] as $index => [$provider, $name, $summary, $isFree, $featureId, $inviteUrl]) {
+            ];
+            LearningGroup::query()
+                ->where('season_id', $season->getKey())
+                ->whereNotIn('name', collect($groupDefinitions)->pluck(1)->all())
+                ->update(['status' => LearningContentStatus::Archived->value, 'published_at' => null]);
+
+            foreach ($groupDefinitions as $index => [$provider, $name, $summary, $isFree, $featureId, $inviteUrl]) {
                 $group = LearningGroup::query()->updateOrCreate(
                     ['season_id' => $season->getKey(), 'name' => $name],
                     [
