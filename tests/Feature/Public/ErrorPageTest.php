@@ -17,6 +17,9 @@ it('renders safe branded Laravel error pages', function (string $path, int $stat
         ->assertStatus($status)
         ->assertSee($message)
         ->assertSee('name="robots" content="noindex,nofollow"', false)
+        ->assertSee('href="'.url('/').'"', false)
+        ->assertSee('href="'.url('/layanan-konsumen').'"', false)
+        ->assertDontSee('@yield', false)
         ->assertDontSee('Stack trace')
         ->assertDontSee('vendor/laravel');
 })->with([
@@ -29,7 +32,10 @@ it('uses the branded 404 page for an unknown route', function () {
     $this->get('/route-yang-tidak-ada')
         ->assertNotFound()
         ->assertSee('Halaman tidak ditemukan')
-        ->assertSee('name="robots" content="noindex,nofollow"', false);
+        ->assertSee('name="robots" content="noindex,nofollow"', false)
+        ->assertSee('href="'.url('/').'"', false)
+        ->assertSee('href="'.url('/layanan-konsumen').'"', false)
+        ->assertDontSee('@yield', false);
 });
 
 it('shows a safe generated request ID on Laravel 5xx pages', function (string $path, int $status) {
@@ -38,6 +44,8 @@ it('shows a safe generated request ID on Laravel 5xx pages', function (string $p
     $response
         ->assertStatus($status)
         ->assertSee('ID permintaan:')
+        ->assertSee('href="'.url('/').'"', false)
+        ->assertDontSee('@yield', false)
         ->assertDontSee('&lt;unsafe-id&gt;', false)
         ->assertDontSee('internal-sensitive-marker');
 

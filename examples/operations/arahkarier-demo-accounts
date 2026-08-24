@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+if [[ ${EUID} -ne 0 ]]; then
+    echo "Jalankan sebagai root agar credential demo tidak terbuka ke user lain." >&2
+    exit 1
+fi
+
+env_file=${ARAHKARIR_ENV_FILE:-/var/www/demo.devb2b.com/shared/.env}
+database=${ARAHKARIR_DATABASE:-arahkarier_staging}
+
+if [[ ! -r ${env_file} ]]; then
+    echo "Environment produksi tidak dapat dibaca: ${env_file}" >&2
+    exit 1
+fi
+
+password=$(sed -n 's/^DEMO_PASSWORD=//p' "${env_file}" | tail -n 1)
+password=${password#\"}
+password=${password%\"}
+password=${password#\'}
+password=${password%\'}
+
+if [[ -z ${password} ]]; then
+    echo "DEMO_PASSWORD belum dikonfigurasi." >&2
+    exit 1
+fi
+
+printf '%s\n' \
+    'Login Member dan Mentor: https://demo.devb2b.com/login' \
+    'Login Superadmin/Admin/Staff/Customer Service: https://demo.devb2b.com/admin/login' \
+    'Catatan: akun Mentor tidak menggunakan halaman login backoffice.'
+printf 'Password bersama seluruh akun demo: %s\n\n' "${password}"
+printf '%s\n' 'Email | Role'
+
+sudo -u postgres psql -d "${database}" -AtF ' | ' -c "
+SELECT
+    u.email,
+    COALESCE(string_agg(r.name, ', ' ORDER BY r.name), '-')
+FROM users u
+LEFT JOIN model_has_roles mr
+    ON mr.model_id = u.id
+    AND mr.model_type = 'App\\Models\\User'
+LEFT JOIN roles r ON r.id = mr.role_id
+WHERE u.email NOT LIKE 'ranking.%'
+GROUP BY u.email
+ORDER BY u.email;
+"

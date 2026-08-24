@@ -2521,6 +2521,54 @@ Status: DONE
 
 ## Template harian
 
+## TASK-095 — Error-page home-link regression and production demo credential recovery
+Status: IN_PROGRESS
+
+### Objective
+- Memulihkan navigasi Beranda dari halaman error dan memastikan credential demo produksi benar-benar cocok dengan seluruh akun seed.
+
+### Done
+- Membaca ulang contract/spec error, auth, responsive, testing, release, dan visual yang relevan.
+- Menemukan akar bug pada `resources/views/layouts/error.blade.php`: directive `@yield('primary_href', ...)` dipakai sebagai string atribut komponen sehingga dirender literal menjadi URL bertingkat.
+
+### In Progress
+- Mengganti resolusi section dengan nilai PHP/Blade yang aman, menambah regression test, mengaudit hash credential produksi, lalu push dan deploy.
+
+### Verification
+- Belum dijalankan; task masih implementasi.
+
+### Responsive evidence (UI task)
+- 360x800: pending
+- 390x844: pending
+- 768x1024: pending
+- 1024x768: pending
+- 1440x900: pending
+
+### State evidence (UI task)
+- loading/skeleton: N-A — error page SSR statis
+- success: pending
+- empty: N-A
+- locked/forbidden: pending
+- validation error: N-A
+- server/network error: pending
+
+### Blocker
+- None.
+
+### Next Step
+1. Patch shared error layout dan regression test.
+2. Verifikasi credential production tanpa menulis secret ke output.
+3. Push GitHub, deploy Git-clone, lalu smoke browser produksi.
+
+### Completion check
+- [ ] acceptance criteria seluruhnya terpenuhi
+- [ ] relevant tests pass
+- [ ] formatter/linter pass
+- [ ] build pass jika frontend
+- [ ] permission/API contract checked jika relevan
+- [ ] no core TODO left
+- [ ] owner-required screenshot preference respected
+
 ```text
 # YYYY-MM-DD
 

@@ -587,3 +587,29 @@ Spec: 02, 03, 06, 07, 10, 14, 19, 20, 21, 23, 25, 28, 29, 30, 31
 - [x] mail HTML/plain-text snapshot/security tests
 - [x] privileged login and dashboard-only reset positive/negative tests
 - [x] responsive browser matrix and production deployment smoke
+
+### TASK-095 — Error-page home-link regression and production demo credential recovery
+Status: IN_PROGRESS
+Depends on: TASK-094
+Spec: 06, 13, 14, 21, 24, 28, 29, 31
+
+### Objective
+- Memperbaiki tautan Beranda pada seluruh halaman error agar tidak pernah merender directive Blade literal, serta memastikan akun demo produksi dapat diautentikasi memakai satu credential operasional yang tervalidasi tanpa membocorkannya ke repository/log.
+
+### Scope
+- Shared Laravel error layout dan regression test 403/404/419/429/500/503.
+- Audit helper credential root-only, kecocokan `DEMO_PASSWORD` dengan hash seluruh persona demo, dan jalur login Member/Mentor versus backoffice.
+- Push revision ke GitHub, atomic deploy dari Git clone, dan smoke browser produksi.
+
+### Acceptance criteria
+- [ ] CTA utama semua halaman error memiliki URL beranda absolut yang valid dan tidak mengandung `@yield`, quote, atau nested path
+- [ ] halaman error responsive, noindex, tetap aman, dan tautan Layanan Konsumen tidak berubah
+- [ ] seluruh persona demo dan ranking account memiliki hash yang cocok dengan credential produksi
+- [ ] helper root-only menjelaskan URL login yang benar dan menampilkan credential hanya kepada operator VPS
+- [ ] test, formatter, static analysis, asset build, browser matrix, Git parity, dan production smoke lulus
+
+### Required tests
+- [ ] feature regression seluruh error page dan negative malformed-link assertion
+- [ ] auth/hash audit produksi untuk akun Member, Mentor, dan privileged
+- [ ] browser click-through 404 ke `/` pada viewport canonical
+- [ ] production domain/release/service/security smoke

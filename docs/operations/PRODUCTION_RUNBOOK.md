@@ -78,6 +78,10 @@ Capacity budget must include FPM children, all Horizon processes, scheduler/depl
 
 Rollback by switching `current` to the prior compatible release, reloading PHP-FPM, and terminating Horizon. Database rollback requires the migration-specific backward plan; never use `migrate:fresh` outside a disposable environment.
 
+## Demo account credential handoff
+
+Install `examples/operations/arahkarier-demo-accounts` as `/usr/local/sbin/arahkarier-demo-accounts` with owner `root:root` and mode `0700`. The helper reads `DEMO_PASSWORD` from the shared environment at runtime, distinguishes `/login` for Member/Mentor from `/admin/login` for privileged backoffice accounts, and lists non-ranking persona emails from PostgreSQL. Never paste its password output into logs, screenshots, commits, or ordinary application responses.
+
 ## Backup and recovery
 
 Take encrypted PostgreSQL backups off-host, monitor job success, define owner-approved RPO/RTO, and exercise a restore to an isolated environment. Retain the shared `.env` through a secret manager/secure backup and document credential rotation. A backup is not accepted until restore verification passes.

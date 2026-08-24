@@ -10,6 +10,10 @@
     @vite('resources/css/app.css')
 </head>
 <body class="antialiased">
+    @php
+        $primaryHref = trim($__env->yieldContent('primary_href', url('/')));
+        $primaryLabel = trim($__env->yieldContent('primary_label', 'Kembali ke Beranda'));
+    @endphp
     <main class="grid min-h-dvh place-items-center bg-gradient-to-br from-brand-50 via-white to-amber-50 px-4 py-10">
         <section class="w-full max-w-2xl text-center">
             <x-brand-mark href="{{ url('/') }}" class="justify-center" aria-label="ArahKarier — Beranda" />
@@ -22,7 +26,7 @@
             @endif
 
             <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                <x-ui.button href="@yield('primary_href', url('/'))">@yield('primary_label', 'Kembali ke Beranda')</x-ui.button>
+                <x-ui.button :href="$primaryHref">{{ $primaryLabel }}</x-ui.button>
                 <x-ui.button href="{{ url('/layanan-konsumen') }}" variant="secondary">Layanan Konsumen</x-ui.button>
             </div>
         </section>
