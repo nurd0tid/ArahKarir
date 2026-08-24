@@ -147,7 +147,6 @@ document.addEventListener('click', (event) => {
     event.preventDefault();
     void confirmAction(trigger);
 });
-
 document.addEventListener('submit', (event) => {
     const form = event.target.closest('form[data-loading-form]');
 
@@ -167,6 +166,73 @@ document.addEventListener('submit', (event) => {
     idleLabel?.classList.add('hidden');
     loadingLabel?.classList.remove('hidden');
     loadingLabel?.classList.add('inline-flex');
+});
+
+const resetLoadingForm = (form) => {
+    const button = form.querySelector('[data-loading-button]');
+    const idleLabel = button?.querySelector('[data-idle-label]');
+    const loadingLabel = button?.querySelector('[data-loading-label]');
+
+    if (button) {
+        button.disabled = false;
+        button.setAttribute('aria-busy', 'false');
+    }
+
+    idleLabel?.classList.remove('hidden');
+    loadingLabel?.classList.add('hidden');
+    loadingLabel?.classList.remove('inline-flex');
+};
+
+document.addEventListener('submit', async (event) => {
+    const form = event.target.closest('form[data-auth-login-form]');
+
+    if (! form || event.defaultPrevented) {
+        return;
+    }
+
+    event.preventDefault();
+    const error = form.querySelector('[data-auth-login-error]');
+    error?.classList.add('hidden');
+    if (error) error.textContent = '';
+
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            credentials: 'same-origin',
+            redirect: 'follow',
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        });
+        const payload = await response.json().catch(() => null);
+        const redirectUrl = payload?.data?.redirect_url ?? payload?.meta?.redirect_url;
+
+        if (response.ok && payload?.success === true && typeof redirectUrl === 'string' && redirectUrl !== '') {
+            window.location.replace(redirectUrl);
+            return;
+        }
+
+        if (response.status === 409 && typeof payload?.meta?.redirect_url === 'string') {
+            window.location.replace(payload.meta.redirect_url);
+            return;
+        }
+
+        throw new Error(payload?.message ?? 'Email atau password tidak sesuai, atau akun belum dapat digunakan.');
+    } catch (loginError) {
+        resetLoadingForm(form);
+        if (error) {
+            error.textContent = loginError instanceof Error && loginError.message
+                ? loginError.message
+                : 'Login belum dapat diproses. Periksa koneksi lalu coba lagi.';
+            error.classList.remove('hidden');
+        }
+    }
+});
+
+window.addEventListener('pageshow', () => {
+    document.querySelectorAll('form[data-loading-form]:not([data-loading-preview])').forEach(resetLoadingForm);
 });
 
 document.addEventListener('input', (event) => {

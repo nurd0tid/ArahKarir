@@ -6,7 +6,7 @@ use App\Enums\RoleName;
 
 final readonly class RoleDashboard
 {
-    /** @param list<array{label: string, value: string, description: string, tone: string}> $widgets
+    /** @param list<array{label: string, value: string, description: string, tone: string, route: string|null, action: string|null}> $widgets
      * @param  list<string>  $focusItems
      */
     public function __construct(

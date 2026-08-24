@@ -5,6 +5,8 @@ it('renders a generic noindex login form with loading and remember states', func
         ->assertOk()
         ->assertSee('<meta name="robots" content="noindex,nofollow">', false)
         ->assertSee('data-loading-form', false)
+        ->assertSee('data-auth-login-form', false)
+        ->assertSee('data-auth-login-error', false)
         ->assertSee('name="remember"', false)
         ->assertSee('autocomplete="current-password"', false)
         ->assertSee('Lupa password?')
@@ -20,6 +22,15 @@ it('renders a generic noindex login form with loading and remember states', func
         ->assertSee('Email atau password tidak sesuai, atau akun belum dapat digunakan.')
         ->assertDontSee('data-validation-summary', false)
         ->assertDontSee('tabindex="-1"', false);
+});
+it('uses an explicit login redirect and restores the loading state after browser history navigation', function () {
+    $script = file_get_contents(resource_path('js/app.js'));
+
+    expect($script)
+        ->toContain('form[data-auth-login-form]')
+        ->toContain('window.location.replace(redirectUrl)')
+        ->toContain("window.addEventListener('pageshow'")
+        ->toContain('resetLoadingForm(form)');
 });
 
 it('renders an accessible mobile-friendly device conflict without sensitive session details', function () {

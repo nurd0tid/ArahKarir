@@ -6,6 +6,7 @@
     <meta name="robots" content="noindex,nofollow">
     <meta name="theme-color" content="#047857">
     <title>@yield('title', 'Portal Member') · ArahKarier</title>
+    <x-app-favicon />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>

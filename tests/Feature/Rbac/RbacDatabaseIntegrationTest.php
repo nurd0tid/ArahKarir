@@ -8,6 +8,7 @@ use App\Models\LiveClass;
 use App\Models\Season;
 use App\Models\SecurityEvent;
 use App\Models\Stage;
+use App\Models\SupportTicket;
 use App\Models\User;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +47,6 @@ it('seeds all canonical roles and an idempotent granular matrix', function () {
         ->and(Role::findByName(RoleName::CustomerService->value)->hasPermissionTo('members.lookup.safe'))->toBeTrue()
         ->and(Role::findByName(RoleName::CustomerService->value)->hasPermissionTo('questions.answer_key.read'))->toBeFalse();
 })->skip(fn (): bool => ! rbacDatabaseTestsEnabled(), 'Requires the configured PostgreSQL test database.');
-
 it('renders each allowed dashboard and rejects direct member URL and JSON access', function () {
     $admin = rbacUser(RoleName::Admin);
     $staff = rbacUser(RoleName::Staff);
@@ -92,6 +92,31 @@ it('exposes every permission-visible backoffice menu as a real authorized page',
     $cs = rbacUser(RoleName::CustomerService);
     $this->actingAs($cs)->get(route('admin.question-report-escalations.index'))->assertOk()->assertSee('Support-safe');
     $this->get(route('admin.questions.index'))->assertForbidden();
+})->skip(fn (): bool => ! rbacDatabaseTestsEnabled(), 'Requires the configured PostgreSQL test database.');
+
+it('opens an explicit permission-protected detail from operational lists', function () {
+    $admin = rbacUser(RoleName::Admin);
+    $member = rbacUser(RoleName::Member);
+    $mentor = rbacUser(RoleName::Mentor);
+    $ticket = SupportTicket::query()->create([
+        'user_id' => $member->getKey(),
+        'category' => 'learning',
+        'subject' => 'Detail tiket yang dapat dibuka',
+        'message' => 'Isi aman untuk pengujian detail operasional.',
+        'status' => 'open',
+        'priority' => 'normal',
+    ]);
+    $detailUrl = route('admin.operations.show', ['module' => 'support', 'record' => $ticket->public_id]);
+
+    $this->actingAs($admin)->get(route('admin.support.index'))->assertOk()
+        ->assertSee('Lihat detail')
+        ->assertSee('href="'.$detailUrl.'"', false);
+    $this->get($detailUrl)->assertOk()
+        ->assertSee('Detail Support Tickets')
+        ->assertSee('Detail tiket yang dapat dibuka');
+
+    $this->actingAs($mentor)->get($detailUrl)->assertForbidden();
+    $this->actingAs($member)->get($detailUrl)->assertForbidden();
 })->skip(fn (): bool => ! rbacDatabaseTestsEnabled(), 'Requires the configured PostgreSQL test database.');
 
 it('scopes mentor cohorts to seasons with classes assigned to that mentor', function () {

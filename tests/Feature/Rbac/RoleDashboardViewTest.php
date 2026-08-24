@@ -6,11 +6,26 @@ it('renders the Superadmin preview with IAM and system navigation', function () 
         ->assertSee('Dashboard Superadmin')
         ->assertSee('Roles &amp; Permissions', false)
         ->assertSee('System Health')
+        ->assertSee('Lihat kesehatan sistem')
+        ->assertSee('href="'.route('admin.system.health').'"', false)
         ->assertSee('name="robots" content="noindex,nofollow"', false)
         ->assertSee('aria-label="Navigasi backoffice"', false)
         ->assertSee('ui-hover-scrollbar', false)
         ->assertSee('aria-label="Legal backoffice"', false)
         ->assertSee('Operasional terlindungi oleh otorisasi server.');
+});
+it('keeps favicons and explicit dashboard detail actions in every protected shell', function () {
+    foreach (['/ui/member/dashboard-free', '/ui/admin', '/login', '/ui/member/exam-attempts/verbal'] as $path) {
+        $this->get($path)->assertOk()
+            ->assertSee('rel="icon"', false)
+            ->assertSee('images/brand-mark.svg', false);
+    }
+
+    $this->get('/ui/member/dashboard-free')->assertOk()
+        ->assertSee('Pilih detail tahap')
+        ->assertSee('Lihat detail Tahap 1')
+        ->assertSee('Buka kalender')
+        ->assertSee('Buka detail');
 });
 
 it('renders permission-derived Admin and Staff menus without privileged system actions', function () {

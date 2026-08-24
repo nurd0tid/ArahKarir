@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#047857">
     <meta name="robots" content="noindex,nofollow">
     <title>@yield('title') · {{ config('site.brand') }}</title>
-    <link rel="icon" href="{{ asset('images/brand-mark.svg') }}" type="image/svg+xml">
+    <x-app-favicon />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>

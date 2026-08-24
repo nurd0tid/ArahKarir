@@ -31,6 +31,26 @@ use Illuminate\Support\Str;
 
 final class OperationsIndexController extends Controller
 {
+    /** @var array<string, string> */
+    private const MODULE_PERMISSIONS = [
+        'members' => 'members.lookup.safe', 'plans' => 'plans.view', 'orders' => 'orders.view',
+        'subscriptions' => 'subscriptions.view', 'learning' => 'learning.view', 'questions' => 'questions.view',
+        'exams' => 'exams.view', 'support' => 'support.view', 'report-escalations' => 'question_reports.support_safe',
+        'mentors' => 'mentors.view', 'live-classes' => 'live_classes.view', 'mentor-schedule' => 'mentor.schedule.view_own',
+        'mentor-live-classes' => 'live_classes.manage_own', 'cohorts' => 'mentor.cohorts.view_assigned',
+        'attendance' => 'attendance.manage_own', 'rankings' => 'rankings.view', 'audit' => 'audit.view',
+    ];
+
+    /** @var array<string, string> */
+    private const MODULE_ROUTES = [
+        'members' => 'admin.members.index', 'plans' => 'admin.plans.index', 'orders' => 'admin.orders.index',
+        'subscriptions' => 'admin.subscriptions.index', 'learning' => 'admin.learning.index', 'questions' => 'admin.questions.index',
+        'exams' => 'admin.exams.index', 'support' => 'admin.support.index', 'report-escalations' => 'admin.question-report-escalations.index',
+        'mentors' => 'admin.mentors.index', 'live-classes' => 'admin.live-classes.index', 'mentor-schedule' => 'mentor.schedule.index',
+        'mentor-live-classes' => 'mentor.live-classes.index', 'cohorts' => 'mentor.cohorts.index', 'attendance' => 'mentor.attendance.index',
+        'rankings' => 'admin.rankings.index', 'audit' => 'admin.audit.index',
+    ];
+
     /** @var array<string, array{title:string,eyebrow:string,description:string,model:class-string<Model>,columns:array<string,string>,search:list<string>}> */
     private const MODULES = [
         'members' => ['title' => 'Member Lookup', 'eyebrow' => 'Identity & Access', 'description' => 'Cari status akun member tanpa membuka credential atau data autentikasi sensitif.', 'model' => User::class, 'columns' => ['public_id' => 'ID publik', 'name' => 'Nama', 'email' => 'Email', 'account_status' => 'Status', 'created_at' => 'Terdaftar'], 'search' => ['public_id', 'name', 'email']],
@@ -71,27 +91,7 @@ final class OperationsIndexController extends Controller
         }
 
         $definition = self::MODULES[$module];
-        $query = $definition['model']::query();
-        if ($module === 'members') {
-            $query->whereHas('roles', fn (Builder $roles) => $roles->where('name', RoleName::Member->value));
-        }
-        if ($module === 'mentors') {
-            $query->whereHas('roles', fn (Builder $roles) => $roles->where('name', RoleName::Mentor->value));
-        }
-        if (in_array($module, ['mentor-schedule', 'mentor-live-classes'], true)) {
-            $query->where('mentor_user_id', $request->user()?->getKey());
-        }
-        if ($module === 'cohorts') {
-            $query->whereIn(
-                'season_id',
-                LiveClass::query()
-                    ->select('season_id')
-                    ->where('mentor_user_id', $request->user()?->getKey()),
-            );
-        }
-        if ($module === 'attendance') {
-            $query->whereHas('liveClass', fn (Builder $classes) => $classes->where('mentor_user_id', $request->user()?->getKey()));
-        }
+        $query = $this->scopedQuery($request, $module, $definition['model']);
 
         $search = Str::limit(trim((string) $request->query('q')), 100, '');
         if ($search !== '') {
@@ -104,11 +104,17 @@ final class OperationsIndexController extends Controller
         }
 
         $orderColumn = array_key_exists('created_at', $definition['columns']) ? 'created_at' : array_key_first($definition['columns']);
-        $rows = $query->orderByDesc($orderColumn)->paginate(15)->withQueryString()->through(
-            fn (Model $row): array => collect($definition['columns'])->mapWithKeys(
+        $rows = $query->orderByDesc($orderColumn)->paginate(15)->withQueryString()->through(function (Model $row) use ($definition, $module): array {
+            $values = collect($definition['columns'])->mapWithKeys(
                 fn (string $label, string $column): array => [$column => $this->normalize($row->getAttribute($column))],
-            )->all(),
-        );
+            )->all();
+            $values['_detail_url'] = route('admin.operations.show', [
+                'module' => $module,
+                'record' => (string) $row->getAttribute($row->getRouteKeyName()),
+            ]);
+
+            return $values;
+        });
 
         return view('admin.operations.index', [
             'title' => $definition['title'],
@@ -118,6 +124,56 @@ final class OperationsIndexController extends Controller
             'rows' => $rows,
             'search' => $search,
         ]);
+    }
+
+    public function show(Request $request, string $module, string $record): View
+    {
+        abort_unless(isset(self::MODULES[$module], self::MODULE_PERMISSIONS[$module]), 404);
+        abort_unless($request->user()?->can(self::MODULE_PERMISSIONS[$module]) === true, 403);
+        $definition = self::MODULES[$module];
+        $model = new $definition['model'];
+        $row = $this->scopedQuery($request, $module, $definition['model'])
+            ->where($model->getRouteKeyName(), $record)
+            ->firstOrFail();
+        $details = collect($definition['columns'])->map(fn (string $label, string $column): array => [
+            'label' => $label,
+            'value' => $this->normalize($row->getAttribute($column)),
+        ])->values()->all();
+
+        return view('admin.operations.show', [
+            'title' => 'Detail '.$definition['title'],
+            'eyebrow' => $definition['eyebrow'],
+            'description' => $definition['description'],
+            'recordLabel' => $this->normalize($row->getAttribute($row->getRouteKeyName())),
+            'details' => $details,
+            'backUrl' => route(self::MODULE_ROUTES[$module]),
+        ]);
+    }
+
+    /**
+     * @param  class-string<Model>  $model
+     * @return Builder<Model>
+     */
+    private function scopedQuery(Request $request, string $module, string $model): Builder
+    {
+        $query = (new $model)->newQuery();
+        if ($module === 'members') {
+            $query->whereHas('roles', fn (Builder $roles) => $roles->where('name', RoleName::Member->value));
+        }
+        if ($module === 'mentors') {
+            $query->whereHas('roles', fn (Builder $roles) => $roles->where('name', RoleName::Mentor->value));
+        }
+        if (in_array($module, ['mentor-schedule', 'mentor-live-classes'], true)) {
+            $query->where('mentor_user_id', $request->user()?->getKey());
+        }
+        if ($module === 'cohorts') {
+            $query->whereIn('season_id', LiveClass::query()->select('season_id')->where('mentor_user_id', $request->user()?->getKey()));
+        }
+        if ($module === 'attendance') {
+            $query->whereHas('liveClass', fn (Builder $classes) => $classes->where('mentor_user_id', $request->user()?->getKey()));
+        }
+
+        return $query;
     }
 
     private function rolesView(): View

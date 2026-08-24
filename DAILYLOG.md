@@ -2660,3 +2660,62 @@ Next Step:
 ### DONE
 
 `DONE` hanya valid bila seluruh acceptance applicable dicentang dan verification evidence ada.
+
+## TASK-096 — Dashboard flow clarity, detail navigation, favicon, and deterministic login redirect
+Status: IN_PROGRESS
+
+### Objective
+- Memperbaiki empat regresi owner: favicon dashboard hilang, alur dashboard tidak jelas, ringkasan tidak dapat dibuka ke detail, dan login tersangkut di `Memeriksa…` sampai refresh.
+
+### Done
+- Membaca ulang AGENTS/read-first specs untuk auth, member portal, role dashboard, data flow, responsive, testing, dan release.
+- Membuka referensi login loading, dashboard member, kalender/loading mentahan, serta sumber visual terkait sebelum implementasi.
+- Mengonfirmasi dari production log bahwa POST login sukses dan mengembalikan destination benar, tetapi browser tidak melakukan GET dashboard berikutnya.
+- Mengimplementasikan login JSON transition dengan explicit `window.location.replace`, device-conflict redirect, error recovery, dan pageshow loading reset.
+- Menambahkan shared favicon component ke public/auth/error/member/admin/exam shell.
+- Mengganti dashboard member pasif menjadi progres stage, Live Class terdekat, detail tahap, quick learning access, profile/XP rail, performance, transaction, dan support links.
+- Menambahkan CTA role-specific pada dashboard Superadmin/Admin/Staff/CS/Mentor.
+- Menambahkan generic read-only operational detail yang menjaga permission dan mentor scope server-side.
+- Menambah regression tests auth, favicon, dashboard CTA, JSON role destination, dan detail authorization.
+
+### In Progress
+- Menjalankan infrastructure tests pada PostgreSQL terisolasi, push GitHub, atomic VPS deploy, dan browser smoke production.
+
+### Verification
+- `php artisan test` -> PASS: 413 total, 271 passed, 1,801 assertions, 142 infrastructure tests skipped locally.
+- `vendor/bin/pint --test` -> PASS.
+- `vendor/bin/phpstan analyse --memory-limit=1G` -> PASS, 0 error.
+- `npm run build` -> PASS, 1,796 modules transformed.
+- Browser preview member/admin/login -> PASS: favicon loaded, explicit CTA visible, no console error.
+
+### Responsive evidence (UI task)
+- 360x800: PASS — document width equals client width, primary heading/detail visible.
+- 390x844: PASS — stacked stage/actions/profile cards, no horizontal overflow.
+- 768x900: PASS — document width equals client width.
+- 1024x900: PASS — document width equals client width.
+- 1440x900: PASS — sidebar/main/right rail composition, no horizontal overflow.
+
+### State evidence (UI task)
+- loading/skeleton: PASS — existing module loading states preserved; auth loading preview excluded from pageshow reset.
+- success: PASS — member and all role dashboard CTAs render.
+- empty: PASS — Live Class/stage empty recovery remains explicit.
+- locked/forbidden: code/tests PASS locally; database execution pending isolated PostgreSQL.
+- validation error: PASS — login error is inline, border-free, and re-enables form.
+- server/network error: PASS — login fetch failure restores button and shows recoverable message.
+
+### Blocker
+- None.
+
+### Next Step
+1. Run isolated PostgreSQL integration gates.
+2. Push GitHub and deploy atomically.
+3. Smoke login/favicon/dashboard/detail on production.
+
+### Completion check
+- [ ] acceptance criteria seluruhnya terpenuhi
+- [x] relevant non-infrastructure tests pass
+- [x] formatter/linter pass
+- [x] build pass
+- [ ] permission/API contract checked on PostgreSQL
+- [x] no core TODO left
+- [x] owner-required screenshot preference respected

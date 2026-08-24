@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#047857">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Tryout') · {{ config('site.brand') }}</title>
+    <x-app-favicon />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>

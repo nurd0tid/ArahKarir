@@ -31,7 +31,7 @@
             <div class="overflow-x-auto" data-admin-operations-table>
                 <table class="min-w-[52rem] w-full divide-y divide-slate-200 text-left text-sm">
                     <thead class="bg-slate-50 text-xs font-bold uppercase tracking-wide text-slate-500">
-                        <tr>@foreach ($columns as $label)<th scope="col" class="px-5 py-4">{{ $label }}</th>@endforeach</tr>
+                        <tr>@foreach ($columns as $label)<th scope="col" class="px-5 py-4">{{ $label }}</th>@endforeach<th scope="col" class="px-5 py-4 text-right">Aksi</th></tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 bg-white">
                         @foreach ($rows as $row)
@@ -41,6 +41,7 @@
                                         <span class="line-clamp-3 break-words">{{ $row[$column] }}</span>
                                     </td>
                                 @endforeach
+                                <td class="px-5 py-4 text-right"><a href="{{ $row['_detail_url'] }}" class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl border border-slate-300 px-4 text-sm font-black text-brand-800 hover:border-brand-400 hover:bg-brand-50">Lihat detail <i data-lucide="arrow-up-right" class="size-4" aria-hidden="true"></i></a></td>
                             </tr>
                         @endforeach
                     </tbody>

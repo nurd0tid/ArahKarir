@@ -163,6 +163,9 @@ Route::middleware(['auth', 'account.active', 'backoffice'])->group(function (): 
     Route::get('/admin/audit-logs', OperationsIndexController::class)->defaults('module', 'audit')->middleware('permission:audit.view')->name('admin.audit.index');
     Route::get('/admin/system/health', OperationsIndexController::class)->defaults('module', 'health')->middleware('permission:health.view')->name('admin.system.health');
     Route::get('/admin/settings', OperationsIndexController::class)->defaults('module', 'settings')->middleware('permission:settings.manage')->name('admin.settings.index');
+    Route::get('/admin/operations/{module}/{record}', [OperationsIndexController::class, 'show'])
+        ->where('module', 'members|plans|orders|subscriptions|learning|questions|exams|support|report-escalations|mentors|live-classes|mentor-schedule|mentor-live-classes|cohorts|attendance|rankings|audit')
+        ->name('admin.operations.show');
 });
 
 Route::prefix('admin/seasons')->name('admin.seasons.')->middleware(['auth', 'account.active', 'backoffice', 'can:seasons.manage'])->group(function (): void {

@@ -11,12 +11,20 @@
 
     <div class="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4" data-role-dashboard="{{ $dashboard->role->value }}">
         @foreach ($dashboard->widgets as $widget)
-            <x-ui.card>
+            <x-ui.card class="flex min-h-56 flex-col">
                 <div class="flex items-start justify-between gap-3">
                     <p class="text-sm font-semibold text-slate-600">{{ $widget['label'] }}</p>
                     <x-ui.status-badge :tone="$widget['tone']">{{ $widget['value'] }}</x-ui.status-badge>
                 </div>
                 <p class="mt-4 text-sm leading-6 text-slate-500">{{ $widget['description'] }}</p>
+                @if ($widget['route'])
+                    <a href="{{ route($widget['route']) }}" class="mt-auto inline-flex min-h-11 items-center gap-2 pt-5 text-sm font-black text-brand-800 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100">
+                        {{ $widget['action'] }}
+                        <i data-lucide="arrow-up-right" class="size-4" aria-hidden="true"></i>
+                    </a>
+                @else
+                    <p class="mt-auto pt-5 text-xs font-bold uppercase tracking-[.12em] text-slate-400">Tidak tersedia untuk role ini</p>
+                @endif
             </x-ui.card>
         @endforeach
     </div>

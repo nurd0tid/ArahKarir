@@ -42,6 +42,22 @@ it('accepts operational roles but rejects member and mentor identities on the pr
         ->assertRedirect(route('admin.dashboard'));
     $this->assertAuthenticatedAs(User::query()->where('email', 'admin@career.test')->firstOrFail());
 })->skip(fn (): bool => ! privilegedLoginDatabaseTestsEnabled(), 'Requires the configured PostgreSQL test database.');
+it('returns deterministic JSON destinations for member mentor and admin login transitions', function () {
+    foreach ([
+        ['member.free@career.test', [], route('member.dashboard')],
+        ['mentor@career.test', [], route('mentor.dashboard')],
+        ['admin@career.test', ['login_context' => 'backoffice'], route('admin.dashboard')],
+    ] as [$email, $extra, $destination]) {
+        $this->postJson(route('login.store'), array_merge([
+            'email' => $email,
+            'password' => 'DemoAmanSekali#123',
+        ], $extra))->assertOk()
+            ->assertJsonPath('code', 'AUTH_LOGIN_SUCCESS')
+            ->assertJsonPath('data.redirect_url', $destination);
+
+        $this->post(route('logout'))->assertRedirect();
+    }
+})->skip(fn (): bool => ! privilegedLoginDatabaseTestsEnabled(), 'Requires the configured PostgreSQL test database.');
 
 it('allows dashboard-only audited reset requests for privileged targets and rejects member targets', function () {
     Queue::fake();

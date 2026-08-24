@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex,nofollow">
     <meta name="theme-color" content="#047857">
     <title>@yield('status') — @yield('title') · {{ config('site.brand') }}</title>
-    <link rel="icon" href="{{ asset('images/brand-mark.svg') }}" type="image/svg+xml">
+    <x-app-favicon />
     @vite('resources/css/app.css')
 </head>
 <body class="antialiased">

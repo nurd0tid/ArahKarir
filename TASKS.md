@@ -613,3 +613,35 @@ Spec: 06, 13, 14, 21, 24, 28, 29, 31
 - [x] auth/hash audit produksi untuk akun Member, Mentor, dan privileged
 - [x] browser click-through 404 ke `/` pada viewport canonical
 - [x] production domain/release/service/security smoke
+
+### TASK-096 — Dashboard flow clarity, detail navigation, favicon, and deterministic login redirect
+Status: IN_PROGRESS
+Depends on: TASK-095
+Spec: 03, 06, 14, 20, 21, 23, 24, 25, 28, 29, 31
+
+### Objective
+- Menghilangkan login yang tertahan di state `Memeriksa…`, mengembalikan favicon seluruh dashboard, dan merapikan dashboard tiap role agar alur tindakan serta detail data jelas sesuai referensi mentahan.
+
+### Scope
+- Shared auth submit/loading/redirect behavior untuk Member, Mentor, Superadmin, Admin, Staff, dan Customer Service.
+- Shared member/admin/mentor dashboard shell metadata dan favicon.
+- Audit dashboard role-by-role: hierarchy, CTA, clickable details, breadcrumb, status, empty/error/loading, dan least-privilege.
+- Detail drill-down atau modal bounded untuk widget/list yang semula hanya menampilkan angka/ringkasan tanpa jalur lanjut.
+- Responsive/browser regression dan deploy Git-clone ke demo VPS.
+
+### Acceptance criteria
+- [ ] login sukses selalu menavigasi otomatis ke dashboard role yang benar tanpa refresh manual dan tanpa loading state menggantung
+- [ ] login gagal/device-conflict mengembalikan kontrol form atau modal yang actionable
+- [ ] favicon ArahKarir tersedia pada member, mentor, backoffice, auth, exam, dan error shell
+- [ ] dashboard Member mengikuti hierarchy referensi: greeting/season, aksi lanjut belajar, live class/event, performa, avatar/XP, flashcard, serta detail/CTA eksplisit
+- [ ] dashboard Superadmin/Admin/Staff/CS/Mentor menampilkan widget dan prioritas kerja sesuai role, bukan dashboard generik yang membingungkan
+- [ ] setiap widget/list utama memiliki detail route/modal/action nyata atau label non-interaktif yang jelas
+- [ ] direct detail URL tetap dilindungi policy/permission dan negative role tests lulus
+- [ ] responsive/state/browser matrix, formatter, static analysis, full tests, build, Git parity, dan production smoke lulus
+
+### Required tests
+- [ ] login redirect E2E/feature untuk seluruh role dan regression loading-state
+- [ ] dashboard route/detail positive + forbidden/guest tests
+- [ ] favicon presence/HTTP asset tests pada seluruh shell
+- [ ] browser member/backoffice/mentor click-through dan canonical responsive matrix
+- [ ] production login/dashboard/service/security smoke
