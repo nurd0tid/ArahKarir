@@ -1,5 +1,8 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use Illuminate\Support\Facades\URL;
+
 it('adds browser security headers and HSTS only over HTTPS', function () {
     $http = $this->get('http://career-platform.test/');
     $http->assertOk()
@@ -39,4 +42,21 @@ it('keeps production cookie and debug defaults explicit in the deployment templa
         ->toContain('SESSION_HTTP_ONLY=true')
         ->toContain('SESSION_SAME_SITE=lax')
         ->toContain('CORS_ALLOWED_ORIGINS=https://example.com');
+});
+
+it('forces secure generated URLs on an HTTPS staging deployment behind a flexible proxy', function () {
+    $originalEnvironment = app()->environment();
+    config()->set('app.url', 'https://demo.devb2b.com');
+
+    try {
+        app()->detectEnvironment(fn (): string => 'staging');
+        (new AppServiceProvider(app()))->boot();
+
+        expect(URL::to('/images/social-card.png'))
+            ->toStartWith('https://')
+            ->toEndWith('/images/social-card.png');
+    } finally {
+        URL::forceScheme(null);
+        app()->detectEnvironment(fn (): string => $originalEnvironment);
+    }
 });
