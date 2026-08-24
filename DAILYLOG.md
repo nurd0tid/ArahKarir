@@ -2662,7 +2662,7 @@ Next Step:
 `DONE` hanya valid bila seluruh acceptance applicable dicentang dan verification evidence ada.
 
 ## TASK-096 — Dashboard flow clarity, detail navigation, favicon, and deterministic login redirect
-Status: IN_PROGRESS
+Status: DONE
 
 ### Objective
 - Memperbaiki empat regresi owner: favicon dashboard hilang, alur dashboard tidak jelas, ringkasan tidak dapat dibuka ke detail, dan login tersangkut di `Memeriksa…` sampai refresh.
@@ -2679,7 +2679,7 @@ Status: IN_PROGRESS
 - Menambah regression tests auth, favicon, dashboard CTA, JSON role destination, dan detail authorization.
 
 ### In Progress
-- Menjalankan infrastructure tests pada PostgreSQL terisolasi, push GitHub, atomic VPS deploy, dan browser smoke production.
+- None.
 
 ### Verification
 - `php artisan test` -> PASS: 413 total, 271 passed, 1,801 assertions, 142 infrastructure tests skipped locally.
@@ -2687,6 +2687,11 @@ Status: IN_PROGRESS
 - `vendor/bin/phpstan analyse --memory-limit=1G` -> PASS, 0 error.
 - `npm run build` -> PASS, 1,796 modules transformed.
 - Browser preview member/admin/login -> PASS: favicon loaded, explicit CTA visible, no console error.
+- PostgreSQL terisolasi VPS -> PASS: 8 skenario RBAC/dashboard/detail, 9 skenario keamanan login, dan 6 skenario privileged/role destination; database uji dipastikan berbeda dari produksi lalu dihapus setelah verifikasi.
+- Production dependency/migration/cache -> PASS: Composer production install, tidak ada migration tertunda, config/event/route/view optimize sukses.
+- Production auth smoke -> PASS: Member menuju `/member` HTTP 200, Mentor menuju `/mentor/dashboard` HTTP 200, Staff menuju `/admin/dashboard` HTTP 200; active-device Admin mengembalikan 409 actionable ke `/login/device`.
+- Production UI/detail smoke -> PASS: favicon public/auth/member/mentor/backoffice tersedia; operational list dan permission-protected detail HTTP 200; error-page Beranda menuju root tanpa malformed Blade URL.
+- Deployment -> PASS: GitHub `main` sampai commit `5ec8be2`; atomic release aktif `/var/www/demo.devb2b.com/releases/20260824105608-9dec818`; PHP-FPM, Horizon, Reverb, dan scheduler berhasil dimuat ulang.
 
 ### Responsive evidence (UI task)
 - 360x800: PASS — document width equals client width, primary heading/detail visible.
@@ -2707,15 +2712,13 @@ Status: IN_PROGRESS
 - None.
 
 ### Next Step
-1. Run isolated PostgreSQL integration gates.
-2. Push GitHub and deploy atomically.
-3. Smoke login/favicon/dashboard/detail on production.
+- None.
 
 ### Completion check
-- [ ] acceptance criteria seluruhnya terpenuhi
+- [x] acceptance criteria seluruhnya terpenuhi
 - [x] relevant non-infrastructure tests pass
 - [x] formatter/linter pass
 - [x] build pass
-- [ ] permission/API contract checked on PostgreSQL
+- [x] permission/API contract checked on PostgreSQL
 - [x] no core TODO left
 - [x] owner-required screenshot preference respected
