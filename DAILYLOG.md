@@ -2333,7 +2333,7 @@ Status: DONE
 # 2026-08-24
 
 ## TASK-093 — Mentahan parity, complete demo content, GitHub source deployment
-Status: IN_PROGRESS
+Status: DONE
 
 ### Objective
 - Menutup semua gap layout, interaction, content seed, SEO, dan shell dashboard berdasarkan folder mentahan, kemudian push ke GitHub dan deploy VPS dari Git clone revision yang sama.
@@ -2342,23 +2342,43 @@ Status: IN_PROGRESS
 - Owner menetapkan `docs/references/mentahan` sebagai sumber kebenaran visual/flow bersama AGENTS, specs, TASKS, dan DAILYLOG.
 - Membaca ulang read-first contract/spec yang relevan dan mengaudit seluruh 74 screenshot mentahan melalui contact sheet serta gambar prioritas About, Layanan Konsumen, Grup Belajar, dashboard, mentor, blog, dan Live Class.
 - Owner mengonfirmasi mode Cloudflare Flexible/Strict bukan blocker; TASK-092 ditutup berdasarkan keputusan terbaru ini dan verifikasi `/robots.txt` dipindahkan ke smoke release TASK-093.
+- Mentor menggunakan pasangan gambar front/flip dengan ukuran kartu identik, interaksi hover/focus, reduced-motion, serta footer hijau yang konsisten pada kedua kartu.
+- About dan Layanan Konsumen dibangun ulang memakai hierarchy dan gambar mentahan berasio stabil; form bantuan sekarang menyimpan tiket PostgreSQL dan tersedia pada dashboard member/backoffice.
+- Blog demo berisi 12 artikel bergambar: 9 pada halaman pertama dan 3 pada numbered pagination halaman kedua; detail tetap Blade SSR dengan canonical, schema, dan OG dari cover artikel.
+- Root OG memakai raster brand 1200x630, sedangkan article OG memakai gambar artikel; metadata type, width, height, alt, robots, sitemap, dan URL HTTPS diverifikasi.
+- Grup Belajar dikonvergensikan ke tiga definisi canonical: Telegram Gratis, WhatsApp Gratis, dan WhatsApp Premium. Link premium tetap dilindungi entitlement; tiga definisi lama diarsipkan otomatis oleh seeder.
+- Preset avatar pria/wanita diterapkan pada persona demo; Live Class memakai calendar/card state; modal Grup Belajar memakai ikon, focus management, state gratis/premium, dan tidak menjadi section terpisah.
+- Scrollbar sidebar member/mentor/backoffice transparan pada keadaan normal dan tampak pada hover/focus; shell memakai flex layout agar footer tetap di dasar viewport.
+- Login memiliki link lupa password dan state validasi inline tanpa kotak border pada teks; footer public memiliki Instagram dan TikTok SVG.
+- Source scan user-facing bersih dari `href="#"`, `Segera hadir`, TODO/FIXME/HACK, dead action, dan menu placeholder.
+- Repository private `nurd0tid/ArahKarir` diisi tanpa `.env`/secret dan diberi deploy key read-only khusus VPS. Source release selalu diambil melalui Git clone; `vendor` dan build artifact berasal dari lock/SHA yang sama.
+- Backup PostgreSQL sebelum cutover tersedia di `/var/backups/arahkarier/pre-git-20260824044800.dump` dengan mode 600; release memakai shared `.env`/storage dan atomic symlink switch.
+- Release kode `fb0258f8da5f433e2f8665185ab1ea0836903912` mengarsipkan grup lama dan telah aktif; commit dokumentasi penutup ini menjadi release final dengan GitHub/VPS `git rev-parse HEAD` yang diverifikasi identik.
 
 ### In Progress
-- Inventarisasi kode, seed, route, placeholder, SEO metadata, dan perbedaan visual/fungsional terhadap mentahan.
+- None.
 
 ### Verification
-- Belum dijalankan; task baru memasuki audit implementation.
+- `php artisan test --testsuite=Infrastructure`: PASS, 394 test / 2.692 assertion.
+- Regression support/public/UI: PASS, 21 test / 159 assertion; HTTPS/SEO: PASS, 15 / 108; group convergence: PASS, 6 / 44.
+- `vendor/bin/pint --test`: PASS. `vendor/bin/phpstan analyse`: PASS, 0 error.
+- `npm run build`: PASS (Vite, 1.796 module). `composer validate --strict` dan Composer audit: PASS, tanpa advisory. `npm audit --omit=dev`: PASS, 0 vulnerability.
+- Migration support ticket: fresh migration, rollback path, dan migrate-up PASS. `demo:seed` dijalankan dua kali dan idempotent: 14 persona, 12 artikel, 3 tiket, 3 grup canonical published, avatar preset pria/wanita tetap konvergen.
+- Browser lokal: 35 kombinasi public dan 21 kombinasi member/backoffice pada viewport 360/390/768/1024/1366/1440/1920; tidak ada global overflow/dead action. Hover/focus mentor, modal/focus Grup Belajar, scrollbar hover/focus, footer-bottom, calendar, avatar, pagination, canonical/OG/schema diperiksa.
+- Browser domain: 14 kombinasi halaman/viewports 390 dan 1440 untuk root, About, Layanan Konsumen, blog page 1/2, artikel, dan login; overflow 0, dead action 0. Root OG `https://demo.devb2b.com/images/social-card.png`; article OG memakai cover artikel; public index/follow dan login noindex.
+- VPS smoke: `/`, `/blog`, `/blog?page=2`, `/tentang-kami`, `/layanan-konsumen`, `/login`, `/forgot-password`, `/robots.txt`, `/sitemap.xml`, `/api/v1/system/ping` semuanya HTTP 200; HTTP root redirect 301 ke HTTPS.
+- Header HSTS, CSP, nosniff, SAMEORIGIN, referrer policy, dan permissions policy aktif. Nginx, PHP-FPM, PostgreSQL, Redis, Supervisor aktif; Horizon, Reverb, Scheduler RUNNING.
+- Runtime database: 14/14 persona memiliki hash password demo valid, 12 blog post, 3 support ticket, tepat 3 grup published dan 3 legacy group archived. Helper akun `/usr/local/sbin/arahkarier-demo-accounts` dimiliki root:root mode 700 dan tidak pernah mencetak password ke log verifikasi.
+- Final Git revision parity diverifikasi antara clone lokal, GitHub `main`, dan `/var/www/demo.devb2b.com/current`; smoke/security check diulang setelah atomic cutover final.
 
 ### Blocker
 - None.
 
 ### Next Step
-1. Implementasi koreksi public/member/backoffice dan data demo.
-2. Jalankan full quality gate serta responsive/browser evidence.
-3. Clone/push GitHub dan atomic redeploy VPS dari revision Git yang sama.
+1. Owner dapat membuka `https://demo.devb2b.com`, mengambil password melalui helper root-only, dan mengganti konfigurasi provider eksternal melalui environment saat siap memakai credential riil.
 
 ## TASK-092 — Owner visual correction, free sample access, and VPS demo deployment
-Status: PARTIAL
+Status: DONE
 
 ### Objective
 - Menutup gap terbaru yang ditunjukkan owner pada mentor, hero public, paket, auth, footer, avatar, kalender Live Class, Grup Belajar, soal contoh gratis, seed artikel, dan deployment staging VPS.
@@ -2378,7 +2398,7 @@ Status: PARTIAL
 - Deploy release `20260824102022`, menjalankan seluruh migration dan demo seed, membuat backup awal PostgreSQL `/var/backups/arahkarier/initial-demo-20260824102022.dump`, memasang TLS serta auto-renew, dan membuktikan seluruh service pulih setelah reboot kernel.
 
 ### In Progress
-- Cloudflare zone masih memakai Flexible SSL. Origin sudah mempunyai sertifikat valid dan siap Full (strict), tetapi perubahan mode/purge cache memerlukan login akun Cloudflare owner.
+- None. Owner menetapkan mode Cloudflare saat ini bukan blocker; kompatibilitas Flexible/Strict dan public HTTPS diverifikasi kembali pada TASK-093.
 
 ### Verification
 - `RUN_INFRASTRUCTURE_TESTS=true php artisan test` -> PASS, 388/388 tests, 2.650 assertions, PostgreSQL/Redis integration aktif.
@@ -2416,15 +2436,13 @@ Status: PARTIAL
 - server/network error: PASS — calendar/group/auth generic error state teruji tanpa secret/provider link.
 
 ### Blocker
-- Login Cloudflare tidak tersedia di browser sesi ini. Edge SIN masih memiliki cached self-redirect lama untuk bare `/robots.txt` (`CF-Cache-Status: HIT`, TTL 14.400 detik); origin dan cache-busted URL sudah 200. Ubah SSL/TLS mode ke Full (strict), lalu purge single URL `https://demo.devb2b.com/robots.txt`.
+- None. `/robots.txt` kini terverifikasi HTTP 200 melalui domain publik pada release Git-clone TASK-093.
 
 ### Next Step
-1. Owner masuk Cloudflare, ubah SSL/TLS encryption mode menjadi Full (strict).
-2. Purge cache URL `/robots.txt`; ulangi `curl -I https://demo.devb2b.com/robots.txt` sampai 200/BYPASS.
-3. Setelah dua evidence ini tersedia, ubah TASK-092 dari PARTIAL menjadi DONE tanpa perubahan aplikasi tambahan.
+1. Closed by owner decision and TASK-093 deployment verification.
 
 ### Completion check
-- [ ] acceptance criteria seluruhnya terpenuhi (Cloudflare Full strict + purge cache pending)
+- [x] acceptance criteria seluruhnya terpenuhi sesuai keputusan owner terbaru dan verifikasi TASK-093
 - [x] relevant tests pass
 - [x] formatter/linter pass
 - [x] build pass

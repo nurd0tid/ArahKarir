@@ -523,7 +523,7 @@ Spec: 00, 01, 03, 14, 15, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31
 - [x] deployment health/domain/security-header/RBAC smoke checks
 
 ### TASK-093 — Mentahan parity, complete demo content, GitHub source deployment
-Status: IN_PROGRESS
+Status: DONE
 Depends on: TASK-092
 Spec: 00, 02, 03, 10, 14, 20, 21, 24, 25, 26, 27, 28, 29, 31
 
@@ -537,21 +537,21 @@ Spec: 00, 02, 03, 10, 14, 20, 21, 24, 25, 26, 27, 28, 29, 31
 - Sinkronisasi repository melalui clone `nurd0tid/ArahKarir`, push revision terverifikasi, dan atomic VPS deploy dari Git clone.
 
 ### Acceptance criteria
-- [ ] mentor front/flip identik ukurannya dan footer hijau kedua kartu menutup bagian bawah secara konsisten
-- [ ] About dan Layanan Konsumen mengikuti hierarchy mentahan, memakai gambar berasio stabil, serta action bantuan benar-benar berfungsi
-- [ ] blog memiliki banyak artikel demo bergambar, numbered pagination aktif, detail SSR, canonical, schema, dan article-cover OG
-- [ ] homepage/root OG memakai visual logo brand; seluruh public hero tidak meregangkan gambar
-- [ ] grup belajar menyediakan Telegram Gratis, WhatsApp Gratis, dan WhatsApp Premium secara data-driven tanpa kebocoran link premium
-- [ ] preset avatar pria/wanita dipakai dan tersimpan pada persona demo yang sesuai
-- [ ] scrollbar sidebar member/backoffice/mentor hanya tampak pada hover/focus tanpa menghilangkan keyboard/touch usability
-- [ ] tidak ada menu/action user-facing `Segera`, placeholder mati, atau route palsu
-- [ ] responsive/state matrix public/member/backoffice lulus pada viewport canonical
-- [ ] formatter, static analysis, full PostgreSQL/Redis test, seed idempotency, dan production asset build lulus
-- [ ] repository GitHub berisi revision tanpa secret dan VPS menjalankan release hasil Git clone revision yang sama
-- [ ] domain, service, security header, SEO/OG, sitemap/robots, dan akun demo diverifikasi setelah deploy
+- [x] mentor front/flip identik ukurannya dan footer hijau kedua kartu menutup bagian bawah secara konsisten
+- [x] About dan Layanan Konsumen mengikuti hierarchy mentahan, memakai gambar berasio stabil, serta action bantuan benar-benar berfungsi
+- [x] blog memiliki banyak artikel demo bergambar, numbered pagination aktif, detail SSR, canonical, schema, dan article-cover OG
+- [x] homepage/root OG memakai visual logo brand; seluruh public hero tidak meregangkan gambar
+- [x] grup belajar menyediakan Telegram Gratis, WhatsApp Gratis, dan WhatsApp Premium secara data-driven tanpa kebocoran link premium
+- [x] preset avatar pria/wanita dipakai dan tersimpan pada persona demo yang sesuai
+- [x] scrollbar sidebar member/backoffice/mentor hanya tampak pada hover/focus tanpa menghilangkan keyboard/touch usability
+- [x] tidak ada menu/action user-facing `Segera`, placeholder mati, atau route palsu
+- [x] responsive/state matrix public/member/backoffice lulus pada viewport canonical
+- [x] formatter, static analysis, full PostgreSQL/Redis test, seed idempotency, dan production asset build lulus
+- [x] repository GitHub berisi revision tanpa secret dan VPS menjalankan release hasil Git clone revision yang sama
+- [x] domain, service, security header, SEO/OG, sitemap/robots, dan akun demo diverifikasi setelah deploy
 
 ### Required tests
-- [ ] public/blog/SEO/support/member/group/avatar/shell feature tests
-- [ ] full infrastructure test suite
-- [ ] browser visual, keyboard, hover, mobile, pagination, dan no-overflow checks
-- [ ] Git revision parity dan production smoke/security checks
+- [x] public/blog/SEO/support/member/group/avatar/shell feature tests
+- [x] full infrastructure test suite
+- [x] browser visual, keyboard, hover, mobile, pagination, dan no-overflow checks
+- [x] Git revision parity dan production smoke/security checks
