@@ -2522,7 +2522,7 @@ Status: DONE
 ## Template harian
 
 ## TASK-095 — Error-page home-link regression and production demo credential recovery
-Status: IN_PROGRESS
+Status: DONE
 
 ### Objective
 - Memulihkan navigasi Beranda dari halaman error dan memastikan credential demo produksi benar-benar cocok dengan seluruh akun seed.
@@ -2530,44 +2530,57 @@ Status: IN_PROGRESS
 ### Done
 - Membaca ulang contract/spec error, auth, responsive, testing, release, dan visual yang relevan.
 - Menemukan akar bug pada `resources/views/layouts/error.blade.php`: directive `@yield('primary_href', ...)` dipakai sebagai string atribut komponen sehingga dirender literal menjadi URL bertingkat.
+- Shared error layout kini mengambil section melalui `yieldContent`, lalu mengirim nilai PHP ter-resolve ke komponen button; semua CTA 403/404/419/429/500/503 menghasilkan root URL valid.
+- Regression assertion mencakup root CTA, Layanan Konsumen, `noindex,nofollow`, dan larangan string literal `@yield`.
+- Helper credential operasional dibuat reproducible, root-only mode `0700`, membedakan `/login` untuk Member/Mentor dan `/admin/login` untuk privileged backoffice.
+- Audit produksi membuktikan 44/44 akun `@career.test` cocok dengan `DEMO_PASSWORD`; Superadmin, Mentor, dan Member Free masing-masing valid, aktif, serta verified.
+- Revision GitHub `5e72e05fec51e4a304e8d9dd683dacab29bfd1b4` di-deploy atomik dari Git clone bundle yang berasal dari clone GitHub terverifikasi; service Horizon, Reverb, dan scheduler direstart sehat.
 
 ### In Progress
-- Mengganti resolusi section dengan nilai PHP/Blade yang aman, menambah regression test, mengaudit hash credential produksi, lalu push dan deploy.
+- None.
 
 ### Verification
-- Belum dijalankan; task masih implementasi.
+- `php artisan test tests/Feature/Public/ErrorPageTest.php` -> PASS, 9 tests / 62 assertions.
+- `php artisan test` -> PASS, 409 total; 269 executed dan 140 environment-conditional skipped pada profil Windows.
+- `vendor/bin/pint --test` -> PASS.
+- `vendor/bin/phpstan analyse --memory-limit=1G` -> PASS, 0 error.
+- `npm run build` -> PASS, 1,796 modules.
+- `composer validate --strict` -> PASS.
+- Production credential audit -> PASS, 44 matching / 0 mismatch; representative privileged/Mentor/Member credential validation `true`.
+- Production migrate -> PASS, nothing to migrate; optimize/config/event/route/view cache -> PASS.
+- Production smoke -> `/up`, `/`, `/login`, `/admin/login`, `/layanan-konsumen` HTTP 200; unknown route HTTP 404; malformed link absent; home link valid.
+- Security headers -> PASS: CSP, HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, dan X-Request-ID tersedia.
+- `ops:preflight` production-only -> N-A untuk demo staging dan secara benar menolak `APP_ENV=staging`, demo seed enabled, broadcast log, serta Cloudinary yang belum production-configured; tidak dipakai sebagai release gate staging.
 
 ### Responsive evidence (UI task)
-- 360x800: pending
-- 390x844: pending
-- 768x1024: pending
-- 1024x768: pending
-- 1440x900: pending
+- 360x800: PASS — CTA terlihat, root href valid, no overflow
+- 390x844: PASS — CTA terlihat, root href valid, click-through ke homepage
+- 768x1024: PASS — CTA terlihat, root href valid, no overflow
+- 1024x768: PASS — CTA terlihat, root href valid, no overflow
+- 1440x900: PASS — CTA terlihat, root href valid, no overflow
 
 ### State evidence (UI task)
 - loading/skeleton: N-A — error page SSR statis
-- success: pending
+- success: PASS — branded error SSR dan recovery CTA valid
 - empty: N-A
-- locked/forbidden: pending
+- locked/forbidden: PASS — 403 menggunakan shared safe layout
 - validation error: N-A
-- server/network error: pending
+- server/network error: PASS — 500/503 regression test aman tanpa stack trace
 
 ### Blocker
 - None.
 
 ### Next Step
-1. Patch shared error layout dan regression test.
-2. Verifikasi credential production tanpa menulis secret ke output.
-3. Push GitHub, deploy Git-clone, lalu smoke browser produksi.
+1. Closed; owner dapat mengambil password aktual melalui helper root-only tanpa membocorkannya ke chat/log.
 
 ### Completion check
-- [ ] acceptance criteria seluruhnya terpenuhi
-- [ ] relevant tests pass
-- [ ] formatter/linter pass
-- [ ] build pass jika frontend
-- [ ] permission/API contract checked jika relevan
-- [ ] no core TODO left
-- [ ] owner-required screenshot preference respected
+- [x] acceptance criteria seluruhnya terpenuhi
+- [x] relevant tests pass
+- [x] formatter/linter pass
+- [x] build pass jika frontend
+- [x] permission/API contract checked jika relevan
+- [x] no core TODO left
+- [x] owner-required screenshot preference respected
 
 ```text
 # YYYY-MM-DD

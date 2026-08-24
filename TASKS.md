@@ -589,7 +589,7 @@ Spec: 02, 03, 06, 07, 10, 14, 19, 20, 21, 23, 25, 28, 29, 30, 31
 - [x] responsive browser matrix and production deployment smoke
 
 ### TASK-095 — Error-page home-link regression and production demo credential recovery
-Status: IN_PROGRESS
+Status: DONE
 Depends on: TASK-094
 Spec: 06, 13, 14, 21, 24, 28, 29, 31
 
@@ -602,14 +602,14 @@ Spec: 06, 13, 14, 21, 24, 28, 29, 31
 - Push revision ke GitHub, atomic deploy dari Git clone, dan smoke browser produksi.
 
 ### Acceptance criteria
-- [ ] CTA utama semua halaman error memiliki URL beranda absolut yang valid dan tidak mengandung `@yield`, quote, atau nested path
-- [ ] halaman error responsive, noindex, tetap aman, dan tautan Layanan Konsumen tidak berubah
-- [ ] seluruh persona demo dan ranking account memiliki hash yang cocok dengan credential produksi
-- [ ] helper root-only menjelaskan URL login yang benar dan menampilkan credential hanya kepada operator VPS
-- [ ] test, formatter, static analysis, asset build, browser matrix, Git parity, dan production smoke lulus
+- [x] CTA utama semua halaman error memiliki URL beranda absolut yang valid dan tidak mengandung `@yield`, quote, atau nested path
+- [x] halaman error responsive, noindex, tetap aman, dan tautan Layanan Konsumen tidak berubah
+- [x] seluruh persona demo dan ranking account memiliki hash yang cocok dengan credential produksi
+- [x] helper root-only menjelaskan URL login yang benar dan menampilkan credential hanya kepada operator VPS
+- [x] test, formatter, static analysis, asset build, browser matrix, Git parity, dan production smoke lulus
 
 ### Required tests
-- [ ] feature regression seluruh error page dan negative malformed-link assertion
-- [ ] auth/hash audit produksi untuk akun Member, Mentor, dan privileged
-- [ ] browser click-through 404 ke `/` pada viewport canonical
-- [ ] production domain/release/service/security smoke
+- [x] feature regression seluruh error page dan negative malformed-link assertion
+- [x] auth/hash audit produksi untuk akun Member, Mentor, dan privileged
+- [x] browser click-through 404 ke `/` pada viewport canonical
+- [x] production domain/release/service/security smoke
